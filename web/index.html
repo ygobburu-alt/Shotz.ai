@@ -121,7 +121,7 @@
         </div>
         <h3>Stream Clipper</h3>
         <div class="inline-stream" onclick="event.stopPropagation()">
-          <input type="url" id="livestreamUrlInput" placeholder="YouTube / Twitch / .m3u8 / .mp4..." />
+          <input type="url" id="livestreamUrlInput" placeholder="Paste .m3u8 / YouTube / Twitch URL..." />
           <button id="launchStreamBtn" type="button">Clip</button>
         </div>
       </div>
@@ -158,8 +158,9 @@
           <button class="pill-btn" data-mode="livestream">Stream</button>
         </div>
         <div class="studio-stream-bar hidden" id="studioStreamBar">
-          <input type="url" id="studioStreamUrlInput" placeholder="Paste YouTube / Twitch / .m3u8 URL..." />
+          <input type="url" id="studioStreamUrlInput" placeholder="Paste .m3u8 / YouTube / Twitch URL..." />
           <button class="btn-subtle" id="studioStreamClipBtn" type="button">Ingest</button>
+          <button class="btn-subtle" id="studioHlsDemoBtn" type="button" title="Test real live HLS stream">Live HLS</button>
         </div>
         <button class="btn-subtle" id="reanalyzeBtn">Re-Analyze</button>
       </div>

@@ -1,5 +1,7 @@
 /* Shotz.ai Controller — Minimal Editorial Studio, Live CV Canvas & Voice Claude Director */
 
+const LIVE_HLS_DEMO_URL = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+
 const CHORD_FINGERINGS = {
   Am: { frets: [-1, 0, 2, 2, 1, 0] },
   F:  { frets: [1, 3, 3, 2, 1, 1] },
@@ -64,7 +66,7 @@ async function checkHealth() {
 /* ========================================================= */
 /* PROJECT LAUNCHERS                                         */
 /* ========================================================= */
-async function launchProject({ name, mode, sourceType, livestreamUrl = null, file = null }) {
+async function launchProject({ name, mode, sourceType, livestreamUrl = null, file = null, maxSeconds = 35 }) {
   state.mode = mode;
   state.analysis = null;
   state.plan = null;
@@ -75,7 +77,7 @@ async function launchProject({ name, mode, sourceType, livestreamUrl = null, fil
   const created = await apiJson("/api/projects", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, mode, source_type: sourceType, livestream_url: livestreamUrl }),
+    body: JSON.stringify({ name, mode, source_type: sourceType, livestream_url: livestreamUrl, max_seconds: maxSeconds }),
   });
 
   state.projectId = created.project_id;
@@ -776,13 +778,15 @@ function wireEvents() {
 
   el("launchStreamBtn").onclick = (e) => {
     e.stopPropagation();
-    const url = el("livestreamUrlInput").value.trim() || null;
-    if (url && el("studioStreamUrlInput")) el("studioStreamUrlInput").value = url;
+    const typed = el("livestreamUrlInput").value.trim();
+    const url = typed || LIVE_HLS_DEMO_URL;
+    if (el("studioStreamUrlInput")) el("studioStreamUrlInput").value = url;
     launchProject({
-      name: url ? "Livestream Ingest" : "Stream Peak Demo",
+      name: typed ? "Livestream Ingest" : "Live HLS Stream",
       mode: "livestream",
       sourceType: "livestream",
       livestreamUrl: url,
+      maxSeconds: 20,
     });
   };
   el("livestreamUrlInput").onkeydown = (e) => {
@@ -799,6 +803,18 @@ function wireEvents() {
         mode: "livestream",
         sourceType: "livestream",
         livestreamUrl: url,
+      });
+    };
+  }
+  if (el("studioHlsDemoBtn")) {
+    el("studioHlsDemoBtn").onclick = () => {
+      el("studioStreamUrlInput").value = LIVE_HLS_DEMO_URL;
+      launchProject({
+        name: "Live HLS Stream",
+        mode: "livestream",
+        sourceType: "livestream",
+        livestreamUrl: LIVE_HLS_DEMO_URL,
+        maxSeconds: 20,
       });
     };
   }
