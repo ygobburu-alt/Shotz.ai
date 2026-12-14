@@ -34,6 +34,11 @@ python -m uvicorn server.app:app --host 0.0.0.0 --port 8000
 Open `http://localhost:8000` in your desktop or mobile browser (or over local Wi-Fi on your Android/iQOO phone using `http://<your-laptop-ip>:8000`).
 
 ## Deploy to Cloud (Render / Railway / Docker)
-- **Render (Free / 1-Click Blueprint):** Connect `https://github.com/ygobburu-alt/Shotz.ai` in [Render](https://dashboard.render.com) → **New + → Blueprint** (uses `render.yaml`), or **New Web Service** with Build: `pip install -r requirements.txt` and Start: `uvicorn server.app:app --host 0.0.0.0 --port $PORT`. Optionally add `ANTHROPIC_API_KEY` in Environment Variables.
-- **Railway:** Create a New Project → **Deploy from GitHub repo** (`ygobburu-alt/Shotz.ai`) — uses `Dockerfile` / `Procfile` automatically.
+- **Render (Free / 1-Click Blueprint):** Connect `https://github.com/ygobburu-alt/Shotz.ai` in [Render](https://dashboard.render.com) → **New + → Blueprint** (uses `render.yaml`), or **New Web Service** with **Docker** runtime. Optionally add `ANTHROPIC_API_KEY`, `YT_COOKIES_B64`, or `YT_DLP_PROXY` in Environment Variables.
+- **Railway:** Create a New Project → **Deploy from GitHub repo** (`ygobburu-alt/Shotz.ai`) — uses `Dockerfile` / `railway.toml` automatically.
 - **Docker:** `docker build -t shotz-ai . && docker run -p 8000:8000 shotz-ai`
+
+## MCP Server (Claude Desktop / Antigravity / AI Agents)
+Shotz.ai exposes an MCP (Model Context Protocol) server with 4 tools (`list_projects`, `analyze_video_or_stream`, `direct_video_edit`, `export_broadcast_and_clips`):
+- **HTTP JSON-RPC:** `POST /mcp` (live on your local or deployed Render URL)
+- **Stdio:** `python -m server.mcp_server`

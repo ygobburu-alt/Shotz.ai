@@ -10,7 +10,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from server.analysis.cv_pipeline import analyze_video
 from server.director.claude_director import build_initial_plan, run_director_prompt
 from server.ingestion.stream_ingestor import ingest_livestream_url
+from server.mcp_server import MCP_TOOLS, handle_mcp_jsonrpc
 from server.models import (
     AnalysisResult,
     CreateProjectRequest,
@@ -517,6 +518,22 @@ def serve_media(project_id: str, filename: str) -> FileResponse:
             media_type = "video/mp4" if c.suffix.lower() == ".mp4" else "application/octet-stream"
             return FileResponse(str(c), media_type=media_type, filename=safe_name)
     raise HTTPException(status_code=404, detail="Media file not found")
+
+
+@app.get("/api/mcp/info")
+def mcp_info() -> Dict[str, Any]:
+    return {
+        "name": "shotz-ai-mcp",
+        "protocolVersion": "2024-11-05",
+        "http_endpoint": "/mcp",
+        "stdio_command": "python -m server.mcp_server",
+        "tools": [t["name"] for t in MCP_TOOLS],
+    }
+
+
+@app.post("/mcp")
+def mcp_rpc(payload: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
+    return handle_mcp_jsonrpc(payload)
 
 
 if SAMPLES_DIR.exists():
