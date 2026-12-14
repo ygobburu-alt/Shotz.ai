@@ -492,6 +492,21 @@ body {
 .btn-subtle:hover { border-color: var(--hairline-strong); }
 .btn-subtle.full { width: 100%; }
 
+.studio-stream-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.studio-stream-bar input {
+  width: 210px;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  color: var(--text);
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 0.74rem;
+}
+
 .chk-pill {
   display: inline-flex;
   align-items: center;

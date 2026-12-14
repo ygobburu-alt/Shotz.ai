@@ -137,6 +137,7 @@ class CreateProjectRequest(BaseModel):
     mode: ModeType = "pickleball"
     source_type: Literal["sample", "upload", "livestream"] = "sample"
     livestream_url: Optional[str] = None
+    max_seconds: int = Field(default=35, ge=8, le=90)
 
 
 class DirectorPromptRequest(BaseModel):

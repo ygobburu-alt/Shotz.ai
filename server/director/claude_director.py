@@ -139,6 +139,51 @@ def build_initial_plan(analysis: AnalysisResult) -> DirectorPlan:
                     confidence=0.84,
                 )
             )
+    elif mode == "livestream":
+        hcands = [e for e in analysis.events if e.type == "highlight_candidate"]
+        for idx, hc in enumerate(hcands[:4], start=1):
+            highlights.append(
+                HighlightClipPlan(
+                    clip_id=f"clip-{idx:02d}",
+                    title=hc.label or f"Viral Peak #{idx}",
+                    start_seconds=hc.start_seconds,
+                    end_seconds=hc.end_seconds,
+                    reason=f"Audio + motion peak ({int(hc.confidence * 100)}%)",
+                    confidence=hc.confidence,
+                    aspect_ratio="9:16",
+                )
+            )
+            graphics.append(
+                GraphicInstruction(
+                    id=f"gfx-cap-{idx}",
+                    type="viral_caption",
+                    start_seconds=hc.start_seconds,
+                    end_seconds=min(dur, round(hc.start_seconds + 3.2, 2)),
+                    text=f"PEAK MOMENT #{idx}",
+                    subtext="Auto-clipped by Shotz.ai",
+                )
+            )
+        graphics.append(
+            GraphicInstruction(
+                id="gfx-stream-l3",
+                type="lower_third",
+                start_seconds=0.5,
+                end_seconds=min(dur, 4.5),
+                text="LIVESTREAM HIGHLIGHT CUT",
+                subtext=f"{len(highlights)} viral peaks detected · Ready for 9:16",
+            )
+        )
+        if dur > 4.0:
+            graphics.append(
+                GraphicInstruction(
+                    id="gfx-endcard",
+                    type="end_card",
+                    start_seconds=max(0.0, round(dur - 1.6, 2)),
+                    end_seconds=dur,
+                    text="CLIPPED BY SHOTZ.AI",
+                    subtext="Automated Stream Highlight Engine",
+                )
+            )
     else:
         # Scoreboard across match
         graphics.append(
@@ -219,15 +264,23 @@ def build_initial_plan(analysis: AnalysisResult) -> DirectorPlan:
     return DirectorPlan(
         project_id=analysis.video_id,
         mode=mode,
-        title="Pickleball Doubles Showcase" if mode == "pickleball" else "Shotz.ai Director Cut",
+        title=(
+            "Pickleball Doubles Showcase"
+            if mode == "pickleball"
+            else "Livestream Viral Clips"
+            if mode == "livestream"
+            else "Shotz.ai Director Cut"
+        ),
         subtitle=f"{len(highlights)} auto-cut highlights · {filt.label}",
-        aspect_ratio="16:9",
+        aspect_ratio="9:16" if mode == "livestream" else "16:9",
         filter=filt,
         score=analysis.score.model_copy(deep=True),
         graphics=graphics,
         highlights=highlights,
         summary=(
-            f"Detected {len([e for e in analysis.events if e.type == 'rally'])} rallies and "
+            f"Detected {len(highlights)} viral peak clips over {dur:.1f}s."
+            if mode == "livestream"
+            else f"Detected {len([e for e in analysis.events if e.type == 'rally'])} rallies and "
             f"{len([e for e in analysis.events if e.type == 'shot_impact'])} paddle impacts over {dur:.1f}s."
             if mode != "guitar"
             else f"Detected {len([e for e in analysis.events if e.type == 'chord_change'])} chord transitions over {dur:.1f}s."

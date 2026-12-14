@@ -300,9 +300,16 @@ def render_project_outputs(
         on_progress(10, "Starting OpenCV + FFmpeg H.264 broadcast render...")
 
     # Pipe raw BGR frames into ffmpeg, muxing audio from source_video if present
+    import tempfile
+    err_log = tempfile.NamedTemporaryFile(suffix=".log", delete=False)
+    err_log_path = err_log.name
+    err_log.close()
+
     cmd = [
         ffmpeg_exe,
         "-y",
+        "-loglevel",
+        "error",
         "-f",
         "rawvideo",
         "-vcodec",
@@ -336,42 +343,52 @@ def render_project_outputs(
         main_mp4,
     ]
 
-    proc = subprocess.Popen(
-        cmd,
-        stdin=subprocess.PIPE,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
-    )
+    with open(err_log_path, "wb") as err_f:
+        proc = subprocess.Popen(
+            cmd,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
+            stderr=err_f,
+        )
 
-    idx = 0
-    while True:
-        ret, frame = cap.read()
-        if not ret:
-            break
-        if frame.shape[1] != even_w or frame.shape[0] != even_h:
-            frame = cv2.resize(frame, (even_w, even_h))
+        idx = 0
+        while True:
+            ret, frame = cap.read()
+            if not ret:
+                break
+            if frame.shape[1] != even_w or frame.shape[0] != even_h:
+                frame = cv2.resize(frame, (even_w, even_h))
 
-        t_sec = idx / fps
-        styled = _apply_filter(frame, plan)
-        composited = _draw_overlays(styled, t_sec, plan, include_overlays=include_overlays)
+            t_sec = idx / fps
+            styled = _apply_filter(frame, plan)
+            composited = _draw_overlays(styled, t_sec, plan, include_overlays=include_overlays)
 
+            try:
+                if proc.stdin:
+                    proc.stdin.write(composited.tobytes())
+            except BrokenPipeError:
+                break
+
+            idx += 1
+            if on_progress and idx % max(1, total_frames // 8) == 0:
+                pct = 15 + int(55 * (idx / max(1, total_frames)))
+                on_progress(min(70, pct), f"Compositing frame {idx}/{total_frames}...")
+
+        cap.release()
+        if proc.stdin:
+            proc.stdin.close()
+        proc.wait(timeout=120)
+
+    err_text = ""
+    if os.path.exists(err_log_path):
         try:
-            if proc.stdin:
-                proc.stdin.write(composited.tobytes())
-        except BrokenPipeError:
-            break
+            err_text = open(err_log_path, "r", errors="ignore").read()
+            os.remove(err_log_path)
+        except OSError:
+            pass
 
-        idx += 1
-        if on_progress and idx % max(1, total_frames // 8) == 0:
-            pct = 15 + int(55 * (idx / max(1, total_frames)))
-            on_progress(min(70, pct), f"Compositing frame {idx}/{total_frames}...")
-
-    cap.release()
-    if proc.stdin:
-        proc.stdin.close()
-    _, err_bytes = proc.communicate(timeout=120)
     if proc.returncode != 0:
-        raise RuntimeError(f"FFmpeg render failed: {err_bytes.decode(errors='ignore')[-400:]}")
+        raise RuntimeError(f"FFmpeg render failed: {err_text[-400:]}")
 
     if on_progress:
         on_progress(76, "Slicing highlight clips & 9:16 social reels...")

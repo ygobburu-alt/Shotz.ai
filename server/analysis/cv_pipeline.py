@@ -405,10 +405,56 @@ def analyze_video(
             )
             ev_num += 1
 
-        # Segment sustained active rally spans
+        # Segment sustained active rally spans or livestream excitement peaks
         rallies: List[Tuple[float, float, float]] = []
 
-        if mode == "pickleball" and len(audio_peaks) >= 2:
+        if mode == "livestream":
+            # Compute excitement curve across 0.2s buckets and pick top non-overlapping 6-10s peaks
+            n_b = max(len(motion_curve), len(audio_rms_curve))
+            excitement: List[float] = []
+            for i in range(n_b):
+                m_v = motion_curve[i] if i < len(motion_curve) else 0.0
+                a_v = audio_rms_curve[i] if i < len(audio_rms_curve) else 0.0
+                t_b = i * bucket_sec
+                near_hits = sum(1 for p in audio_peaks if abs(p[0] - t_b) <= 1.2)
+                excitement.append(0.45 * a_v + 0.40 * m_v + min(0.3, 0.1 * near_hits))
+
+            win_buckets = max(10, int(7.0 / bucket_sec))
+            used = [False] * n_b
+            peak_count = 0
+            for _ in range(4):
+                best_start = -1
+                best_score = -1.0
+                for s in range(0, max(1, n_b - win_buckets + 1)):
+                    if any(used[s : s + win_buckets]):
+                        continue
+                    sc = sum(excitement[s : s + win_buckets]) / float(win_buckets)
+                    if sc > best_score:
+                        best_score = sc
+                        best_start = s
+                if best_start < 0 or (peak_count >= 1 and best_score < 0.18):
+                    break
+                for idx_u in range(max(0, best_start - 3), min(n_b, best_start + win_buckets + 3)):
+                    used[idx_u] = True
+                r_s = round(best_start * bucket_sec, 2)
+                r_e = min(duration, round((best_start + win_buckets) * bucket_sec, 2))
+                conf = round(min(0.96, max(0.68, 0.55 + best_score)), 2)
+                peak_count += 1
+                events.append(
+                    DetectedEvent(
+                        event_id=f"ev-{ev_num:03d}",
+                        type="highlight_candidate",
+                        start_seconds=r_s,
+                        end_seconds=r_e,
+                        timestamp_seconds=r_s,
+                        confidence=conf,
+                        source="cv_motion_audio",
+                        label=f"Viral Peak #{peak_count}",
+                        metadata={"excitement": round(best_score, 3)},
+                    )
+                )
+                ev_num += 1
+        elif mode == "pickleball" and len(audio_peaks) >= 2:
             # Cluster paddle hits separated by <= 5.2s into rally segments,
             # excluding post-point claps that follow a dead-ball motion lull.
             clusters: List[List[Tuple[float, float]]] = [[audio_peaks[0]]]
@@ -456,8 +502,8 @@ def analyze_video(
                         rallies.append((r_start, r_end, conf))
                     in_rally = False
 
-        # Fallback if thresholding found none
-        if not rallies and duration >= 3.0:
+        # Fallback if thresholding found none (skip for livestream peak mode)
+        if mode != "livestream" and not rallies and duration >= 3.0:
             if len(audio_peaks) >= 2:
                 r_s = max(0.0, round(audio_peaks[0][0] - 0.6, 2))
                 r_e = min(duration, round(audio_peaks[-1][0] + 0.8, 2))

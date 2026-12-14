@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 
 from server.analysis.cv_pipeline import analyze_video
 from server.director.claude_director import build_initial_plan, run_director_prompt
+from server.ingestion.stream_ingestor import ingest_livestream_url
 from server.models import (
     AnalysisResult,
     CreateProjectRequest,
@@ -104,6 +105,7 @@ def _create_project_record(
     mode: ModeType,
     source_type: str,
     livestream_url: Optional[str] = None,
+    max_seconds: int = 35,
 ) -> Dict[str, Any]:
     pid = f"proj-{uuid.uuid4().hex[:8]}"
     pdir = _project_dir(pid)
@@ -113,7 +115,13 @@ def _create_project_record(
     source_video_path: Optional[str] = None
     source_video_url: Optional[str] = None
 
-    if source_type in ("sample", "livestream") and sample_file.exists():
+    has_real_stream_url = bool((livestream_url or "").strip())
+    if source_type == "sample" and sample_file.exists():
+        dest = pdir / "input.mp4"
+        shutil.copyfile(sample_file, dest)
+        source_video_path = str(dest)
+        source_video_url = f"/api/projects/{pid}/media/input.mp4"
+    elif source_type == "livestream" and not has_real_stream_url and sample_file.exists():
         dest = pdir / "input.mp4"
         shutil.copyfile(sample_file, dest)
         source_video_path = str(dest)
@@ -124,7 +132,9 @@ def _create_project_record(
         "name": name,
         "mode": mode,
         "source_type": source_type,
-        "livestream_url": livestream_url,
+        "livestream_url": (livestream_url or "").strip() or None,
+        "max_seconds": max_seconds,
+        "stream_meta": None,
         "source_video_path": source_video_path,
         "source_video_url": source_video_url,
         "status": {
@@ -182,6 +192,7 @@ def create_project(req: CreateProjectRequest) -> Dict[str, Any]:
         mode=req.mode,
         source_type=req.source_type,
         livestream_url=req.livestream_url,
+        max_seconds=req.max_seconds,
     )
     return {
         "project_id": rec["project_id"],
@@ -245,8 +256,9 @@ def start_analysis(project_id: str, mode: Optional[ModeType] = None) -> Dict[str
         raise HTTPException(status_code=404, detail="Project not found")
 
     src = proj.get("source_video_path")
-    if not src or not os.path.exists(src):
-        raise HTTPException(status_code=400, detail="No video attached to project")
+    stream_url = proj.get("livestream_url")
+    if (not src or not os.path.exists(src)) and not stream_url:
+        raise HTTPException(status_code=400, detail="No video or stream URL attached to project")
 
     if mode:
         proj["mode"] = mode
@@ -254,36 +266,84 @@ def start_analysis(project_id: str, mode: Optional[ModeType] = None) -> Dict[str
     with JOBS_LOCK:
         proj["status"] = {
             "phase": "analyzing",
-            "stage": "queued",
+            "stage": "stream_ingest" if (stream_url and not src) else "queued",
             "percent": 4,
-            "message": "Initializing CV & audio pipeline...",
+            "message": (
+                "Connecting to livestream / video URL..."
+                if (stream_url and not src)
+                else "Initializing CV & audio pipeline..."
+            ),
             "partial": {},
         }
 
     def _run() -> None:
         try:
+            video_path = proj.get("source_video_path")
+
+            if stream_url and (not video_path or not os.path.exists(video_path)):
+                dest = _project_dir(project_id) / "input.mp4"
+
+                def on_ingest(pct: int, msg: str) -> None:
+                    with JOBS_LOCK:
+                        proj["status"] = {
+                            "phase": "analyzing",
+                            "stage": "stream_ingest",
+                            "percent": pct,
+                            "message": msg,
+                            "partial": {},
+                        }
+
+                meta = ingest_livestream_url(
+                    stream_url,
+                    str(dest),
+                    max_seconds=int(proj.get("max_seconds") or 35),
+                    on_progress=on_ingest,
+                )
+                video_path = str(dest)
+                media_url = f"/api/projects/{project_id}/media/input.mp4"
+                with JOBS_LOCK:
+                    proj["source_video_path"] = video_path
+                    proj["source_video_url"] = media_url
+                    proj["stream_meta"] = meta
+                    proj["name"] = str(meta.get("title") or proj["name"])[:54]
+                    proj["status"] = {
+                        "phase": "analyzing",
+                        "stage": "stream_captured",
+                        "percent": 36,
+                        "message": f"Captured stream ({meta.get('captured_seconds')}s). Analyzing peaks...",
+                        "partial": {"source_video_url": media_url, "stream_meta": meta},
+                    }
+
             def on_prog(stage: str, pct: int, msg: str, extra: Dict[str, Any]) -> None:
+                # Scale CV progress into 38..95 if stream ingestion ran first
+                scaled_pct = 38 + int(pct * 0.57) if stream_url else pct
+                merged_extra = dict(extra or {})
+                if proj.get("source_video_url"):
+                    merged_extra.setdefault("source_video_url", proj["source_video_url"])
                 with JOBS_LOCK:
                     proj["status"] = {
                         "phase": "analyzing",
                         "stage": stage,
-                        "percent": pct,
+                        "percent": scaled_pct,
                         "message": msg,
-                        "partial": extra,
+                        "partial": merged_extra,
                     }
 
             analysis = analyze_video(
-                src,
+                str(video_path),
                 video_id=project_id,
                 mode=proj["mode"],
                 on_progress=on_prog,
             )
-            if proj.get("livestream_url"):
+            if proj.get("stream_meta"):
+                sm = proj["stream_meta"]
                 analysis.notes.insert(
                     0,
-                    f"Livestream adapter note: '{proj['livestream_url']}' previewed via local sample feed (public stream scraping out of MVP scope).",
+                    f"Ingested {'LIVE stream' if sm.get('is_live') else 'stream/VOD'}: {sm.get('title')} ({sm.get('uploader')}).",
                 )
             plan = build_initial_plan(analysis)
+            if proj.get("stream_meta") and proj["stream_meta"].get("title"):
+                plan.title = str(proj["stream_meta"]["title"])[:48]
 
             with JOBS_LOCK:
                 proj["analysis"] = analysis
@@ -292,8 +352,8 @@ def start_analysis(project_id: str, mode: Optional[ModeType] = None) -> Dict[str
                     "phase": "analyzed",
                     "stage": "complete",
                     "percent": 100,
-                    "message": "CV detections & AI timeline ready.",
-                    "partial": {},
+                    "message": "CV detections & viral clips ready.",
+                    "partial": {"source_video_url": proj.get("source_video_url")},
                 }
             _save_project_snapshot(project_id)
         except Exception as exc:
@@ -302,7 +362,7 @@ def start_analysis(project_id: str, mode: Optional[ModeType] = None) -> Dict[str
                     "phase": "error",
                     "stage": "failed",
                     "percent": 0,
-                    "message": f"Analysis failed: {exc}",
+                    "message": f"Pipeline failed: {exc}",
                     "partial": {},
                 }
 

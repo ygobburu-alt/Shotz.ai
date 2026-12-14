@@ -108,6 +108,8 @@ function updateModePills(mode) {
   document.querySelectorAll("#studioModePills .pill-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.mode === mode);
   });
+  const bar = el("studioStreamBar");
+  if (bar) bar.classList.toggle("hidden", mode !== "livestream");
 }
 
 /* ========================================================= */
@@ -127,6 +129,7 @@ async function runAnalysis() {
     });
 
     let done = false;
+    let loadedMediaUrl = el("studioVideo").getAttribute("src") || "";
     while (!done) {
       await new Promise((r) => setTimeout(r, 300));
       const st = await apiJson(`/api/projects/${state.projectId}/status`);
@@ -134,12 +137,19 @@ async function runAnalysis() {
       el("scannerMsgText").textContent = st.message || "Processing...";
       el("scannerProgressBar").style.width = `${st.percent || 10}%`;
 
+      if (st.partial && st.partial.source_video_url && st.partial.source_video_url !== loadedMediaUrl) {
+        loadedMediaUrl = st.partial.source_video_url;
+        setVideoSource(loadedMediaUrl);
+      }
       if (st.partial && st.partial.waveform) renderWaveformPreview(st.partial.waveform);
       if (st.phase === "analyzed") done = true;
       else if (st.phase === "error") throw new Error(st.message || "Analysis error");
     }
 
     const data = await apiJson(`/api/projects/${state.projectId}/events`);
+    if (data.source_video_url && data.source_video_url !== loadedMediaUrl) {
+      setVideoSource(data.source_video_url);
+    }
     state.analysis = data.analysis;
     state.plan = data.plan;
 
@@ -766,15 +776,32 @@ function wireEvents() {
 
   el("launchStreamBtn").onclick = (e) => {
     e.stopPropagation();
-    const url = el("livestreamUrlInput").value.trim() || "https://twitch.tv/demo-stream";
+    const url = el("livestreamUrlInput").value.trim() || null;
+    if (url && el("studioStreamUrlInput")) el("studioStreamUrlInput").value = url;
     launchProject({
-      name: "Stream Clipper",
+      name: url ? "Livestream Ingest" : "Stream Peak Demo",
       mode: "livestream",
       sourceType: "livestream",
       livestreamUrl: url,
     });
   };
+  el("livestreamUrlInput").onkeydown = (e) => {
+    if (e.key === "Enter") { e.preventDefault(); el("launchStreamBtn").click(); }
+  };
   el("cardLivestream").onclick = () => el("launchStreamBtn").click();
+
+  if (el("studioStreamClipBtn")) {
+    el("studioStreamClipBtn").onclick = () => {
+      const url = el("studioStreamUrlInput").value.trim();
+      if (!url) return;
+      launchProject({
+        name: "Livestream Ingest",
+        mode: "livestream",
+        sourceType: "livestream",
+        livestreamUrl: url,
+      });
+    };
+  }
 
   const handleUpload = (inputEl) => {
     inputEl.onchange = () => {
