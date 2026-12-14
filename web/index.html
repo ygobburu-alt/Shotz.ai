@@ -3,424 +3,357 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Shotz.ai — Turn Phone Videos Into Viral Broadcasts</title>
+  <title>Shotz.ai — Mobile AI Director</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <!-- TOP NAVIGATION -->
   <header class="topbar">
     <div class="brand" id="navHomeBtn" role="button" tabindex="0">
-      <div class="brand-logo">S</div>
-      <div class="brand-text">
-        <span class="brand-name">Shotz<span class="accent">.ai</span></span>
-        <span class="brand-tag">MOBILE AI DIRECTOR ENGINE</span>
-      </div>
+      <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" stroke-width="1.8"/>
+        <polygon points="10,8 17,12 10,16" fill="#d9f99d"/>
+      </svg>
+      <span class="brand-name">shotz<span class="dot">.ai</span></span>
     </div>
 
-    <div class="topbar-pills">
-      <button class="nav-tab active" data-view="home" id="tabHome">Home Showcase</button>
-      <button class="nav-tab" data-view="studio" id="tabStudio">Director Timeline</button>
-    </div>
+    <nav class="topbar-nav">
+      <button class="nav-tab active" data-view="home" id="tabHome">Overview</button>
+      <button class="nav-tab" data-view="studio" id="tabStudio">Studio</button>
+    </nav>
 
-    <div class="topbar-status">
-      <span class="status-pill" id="engineStatusPill">
-        <span class="pulse-dot"></span>
-        <span id="engineStatusText">Checking AI Engine...</span>
-      </span>
+    <div class="engine-status" id="engineStatusPill">
+      <span class="status-dot"></span>
+      <span id="engineStatusText">Ready</span>
     </div>
   </header>
 
   <!-- ========================================================= -->
-  <!-- VIEW 1: MOBILE-FIRST APP SHOWCASE HOME SCREEN             -->
+  <!-- VIEW 1: MINIMAL EDITORIAL HOME                            -->
   <!-- ========================================================= -->
   <main id="viewHome" class="view active">
-    <section class="hero-section">
-      <div class="hero-copy">
-        <div class="hero-badge">
-          <span class="iqoo-tag">iQOO BUILDERS CUP PROTOTYPE</span>
-          <span>Live CV + Voice Claude Director</span>
-        </div>
-        <h1>
-          Make your videos <span class="gradient-text">come to life.</span>
-        </h1>
-        <p class="hero-sub">
-          Turn boring phone videos into viral broadcasts, illustrated reels, and auto-cut highlights
-          <strong>right on your phone</strong>. Just shoot, speak your edit style, and watch AI build
-          the timeline live.
+    <section class="hero-stage">
+      <div class="hero-left">
+        <div class="eyebrow">MOBILE DIRECTOR ENGINE</div>
+        <h1>Make your videos<br />come to life.</h1>
+        <p class="hero-lead">
+          Turn ordinary phone footage into live broadcasts and viral cuts — directed by voice.
         </p>
 
-        <div class="hero-cta-row">
-          <button class="btn-primary-glow" id="launchPickleballDemoBtn">
-            <span class="btn-icon">▶</span>
-            Launch Live Pickleball Match Demo
+        <div class="hero-actions">
+          <button class="btn-solid" id="launchPickleballDemoBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+            Try Pickleball Match
           </button>
-          <label class="btn-secondary-glass" for="mobileCameraInput">
-            <span class="btn-icon">📷</span>
-            Shoot / Upload Video
+          <label class="btn-outline" for="mobileCameraInput">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Shoot or Upload
           </label>
           <input id="mobileCameraInput" type="file" accept="video/*" capture="environment" hidden />
         </div>
-
-        <div class="hero-metrics">
-          <div class="metric-chip">
-            <strong>OpenCV + Audio FFT</strong>
-            <span>Real player tracking &amp; hit transients</span>
-          </div>
-          <div class="metric-chip">
-            <strong>Voice &amp; Chat Director</strong>
-            <span>Powered by Claude + local fallback</span>
-          </div>
-          <div class="metric-chip">
-            <strong>DaVinci-Style NLE</strong>
-            <span>Live multi-track timeline &amp; H.264 export</span>
-          </div>
-        </div>
       </div>
 
-      <!-- Interactive Phone Showcase Mockup -->
-      <div class="hero-phone-wrap">
-        <div class="phone-frame">
-          <div class="phone-notch"></div>
-          <div class="phone-screen">
-            <div class="phone-hud-top">
-              <span class="live-rec-pill"><span class="rec-dot"></span> AI DIRECTOR LIVE</span>
-              <span class="phone-fps">16:9 · 9:16</span>
+      <!-- Interactive Live Video Preview Stage -->
+      <div class="hero-preview">
+        <div class="preview-shell">
+          <div class="preview-chrome">
+            <span class="chrome-label">LIVE PREVIEW · 22.7S</span>
+            <div class="ba-switch" id="homeBaSwitch">
+              <button type="button" class="ba-btn" data-mode="raw">Raw</button>
+              <button type="button" class="ba-btn active" data-mode="directed">Directed</button>
             </div>
-            <div class="phone-video-stage">
-              <video id="homePreviewVideo" src="/api/projects" muted loop playsinline class="hidden"></video>
-              <div class="phone-sim-overlay">
-                <div class="sim-scoreboard">
-                  <span class="sim-team">TEAM NEAR <b>4</b></span>
-                  <span class="sim-sep">:</span>
-                  <span class="sim-team"><b>3</b> TEAM FAR</span>
-                </div>
-                <div class="sim-bbox b1"><span>P1 · 94%</span></div>
-                <div class="sim-bbox b2"><span>P2 · 91%</span></div>
-                <div class="sim-bbox b3"><span>P3 · 88%</span></div>
-                <div class="sim-prompt-bubble">
-                  🎙 "Make this ESPN style with comic slow-mo on the net smash!"
-                </div>
+          </div>
+
+          <div class="preview-viewport">
+            <video id="homePreviewVideo" src="/samples/pickleball-demo.mp4" autoplay muted loop playsinline></video>
+            <div class="preview-hud" id="homePreviewHud">
+              <div class="ph-score">
+                <span class="ph-bar"></span>
+                <span>NEAR <b>4</b> — <b>3</b> FAR</span>
+              </div>
+              <div class="ph-live">RALLY LIVE</div>
+              <div class="ph-track t1"><span>P1</span></div>
+              <div class="ph-track t2"><span>P2</span></div>
+              <div class="ph-track t3"><span>P3</span></div>
+              <div class="ph-voice-pill">
+                <span class="v-wave"></span>
+                <span>"ESPN broadcast, slow-mo smash"</span>
               </div>
             </div>
-            <div class="phone-mini-timeline">
-              <div class="mini-track t-v1">V1 SOURCE FOOTAGE</div>
-              <div class="mini-track t-v2">V2 CV: 3 RALLIES · 8 HITS</div>
-              <div class="mini-track t-v3">V3 HUD + ILLUSTRATED LUT</div>
-            </div>
+          </div>
+
+          <div class="preview-tracks">
+            <div class="pt-row"><span class="pt-k">V1</span><div class="pt-fill w-100"></div></div>
+            <div class="pt-row"><span class="pt-k">V2</span><div class="pt-seg s1"></div><div class="pt-seg s2"></div><div class="pt-seg s3"></div></div>
+            <div class="pt-row"><span class="pt-k">V3</span><div class="pt-hud"></div></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 4 DIRECTOR MODES -->
-    <section class="modes-section">
-      <div class="section-head">
-        <h2>Pick a Creator Pipeline — or Record Anything</h2>
-        <p>Every pipeline runs real frame/audio analysis and builds an editable DaVinci-style timeline.</p>
+    <!-- 4 MINIMAL WORKFLOW STRIPS -->
+    <section class="workflows-bar">
+      <div class="wf-card" id="cardPickleball">
+        <div class="wf-top">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+          <span>01</span>
+        </div>
+        <h3>Sports Turf</h3>
+        <p>Players, rallies &amp; live scorebug</p>
       </div>
 
-      <div class="modes-grid">
-        <article class="mode-card featured" id="cardPickleball">
-          <div class="mode-icon">🏓</div>
-          <div class="mode-tag">SPORTS BROADCAST</div>
-          <h3>Pickleball / Turf Match</h3>
-          <p>Detects players, paddle-hit audio peaks, rally intervals, live scoreboard HUD, and auto-cuts highlight reels.</p>
-          <button class="mode-btn">Try Real Match Footage →</button>
-        </article>
-
-        <article class="mode-card" id="cardGuitar">
-          <div class="mode-icon">🎸</div>
-          <div class="mode-tag">MUSIC &amp; CHORDS</div>
-          <h3>Guitar Chord Director</h3>
-          <p>Detects strum onsets &amp; harmonic chromagram peaks to pop glowing chord diagrams (Am, F, C, G) over your video.</p>
-          <button class="mode-btn">Launch Guitar Studio →</button>
-        </article>
-
-        <article class="mode-card" id="cardLivestream">
-          <div class="mode-icon">📡</div>
-          <div class="mode-tag">STREAM CLIPPER</div>
-          <h3>Livestream Highlight Clipper</h3>
-          <p>Paste a stream URL (adapter preview) or feed to detect peak hype moments and clip 9:16 viral shorts automatically.</p>
-          <div class="stream-input-row" onclick="event.stopPropagation()">
-            <input type="url" id="livestreamUrlInput" placeholder="https://twitch.tv/... or YouTube Live URL" />
-            <button id="launchStreamBtn" class="btn-mini">Clip</button>
-          </div>
-        </article>
-
-        <article class="mode-card" id="cardUpload">
-          <div class="mode-icon">✨</div>
-          <div class="mode-tag">CUSTOM VIDEO</div>
-          <h3>Phone Camera / Any Video</h3>
-          <p>Shoot straight from your phone or upload any clip, then direct illustrated filters, speed ramps &amp; captions by voice.</p>
-          <label class="mode-btn" for="cardUploadInput">Upload / Shoot Video →</label>
-          <input id="cardUploadInput" type="file" accept="video/*" hidden />
-        </article>
+      <div class="wf-card" id="cardGuitar">
+        <div class="wf-top">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>02</span>
+        </div>
+        <h3>Guitar Chords</h3>
+        <p>Strum peaks &amp; fretboard HUD</p>
       </div>
-    </section>
 
-    <!-- TRANSPARENCY FOOTER -->
-    <section class="transparency-strip">
-      <div class="trans-item">
-        <span class="trans-label">REAL BACKEND PIPELINE</span>
-        <span>OpenCV MOG2 Tracking + 16kHz FFmpeg Audio Transients + Libx264 MP4 Rendering</span>
+      <div class="wf-card" id="cardLivestream">
+        <div class="wf-top">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M19.1 4.9c3.9 3.9 3.9 10.3 0 14.2M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><circle cx="12" cy="12" r="2"/></svg>
+          <span>03</span>
+        </div>
+        <h3>Stream Clipper</h3>
+        <div class="inline-stream" onclick="event.stopPropagation()">
+          <input type="url" id="livestreamUrlInput" placeholder="Paste stream URL..." />
+          <button id="launchStreamBtn" type="button">Go</button>
+        </div>
       </div>
-      <div class="trans-item">
-        <span class="trans-label">MOBILE / EDGE ROADMAP</span>
-        <span>Designed for quantized on-device models; current prototype runs server-side CV &amp; optional Claude API</span>
-      </div>
+
+      <label class="wf-card" id="cardUpload" for="cardUploadInput">
+        <div class="wf-top">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>04</span>
+        </div>
+        <h3>Custom Footage</h3>
+        <p>Record or import any clip</p>
+        <input id="cardUploadInput" type="file" accept="video/*" hidden />
+      </label>
     </section>
   </main>
 
   <!-- ========================================================= -->
-  <!-- VIEW 2: DAVINCI-STYLE AI DIRECTOR STUDIO                  -->
+  <!-- VIEW 2: MINIMAL DAVINCI STUDIO                            -->
   <!-- ========================================================= -->
   <main id="viewStudio" class="view">
-    <!-- STUDIO TOOLBAR -->
-    <div class="studio-toolbar">
-      <div class="toolbar-left">
-        <button class="btn-ghost-sm" id="backToHomeBtn">← Home</button>
-        <div class="project-meta">
-          <span class="proj-title" id="studioProjectTitle">Pickleball Doubles Showcase</span>
-          <span class="proj-sub" id="studioProjectMeta">Ready · 16:9</span>
+    <div class="studio-bar">
+      <div class="sb-group">
+        <button class="icon-btn" id="backToHomeBtn" title="Back">←</button>
+        <div class="sb-title-wrap">
+          <span class="sb-title" id="studioProjectTitle">Pickleball Match</span>
+          <span class="sb-meta" id="studioProjectMeta">16:9</span>
         </div>
       </div>
 
-      <div class="toolbar-center">
-        <div class="mode-switcher" id="studioModePills">
-          <button class="pill-btn active" data-mode="pickleball">🏓 Sports</button>
-          <button class="pill-btn" data-mode="guitar">🎸 Guitar</button>
-          <button class="pill-btn" data-mode="livestream">📡 Stream</button>
+      <div class="sb-group">
+        <div class="seg-control" id="studioModePills">
+          <button class="pill-btn active" data-mode="pickleball">Sports</button>
+          <button class="pill-btn" data-mode="guitar">Guitar</button>
+          <button class="pill-btn" data-mode="livestream">Stream</button>
         </div>
-        <button class="btn-analyze" id="reanalyzeBtn">⚡ Run AI Detection</button>
+        <button class="btn-subtle" id="reanalyzeBtn">Re-Analyze</button>
       </div>
 
-      <div class="toolbar-right">
-        <label class="toggle-chip">
-          <input type="checkbox" id="toggleCvBoxes" checked />
-          <span>CV Boxes</span>
-        </label>
-        <label class="toggle-chip">
-          <input type="checkbox" id="toggleHudOverlay" checked />
-          <span>Broadcast HUD</span>
-        </label>
-        <button class="btn-export-glow" id="renderBroadcastBtn">🎬 Export MP4 + Clips</button>
+      <div class="sb-group">
+        <label class="chk-pill"><input type="checkbox" id="toggleCvBoxes" checked /><span>CV</span></label>
+        <label class="chk-pill"><input type="checkbox" id="toggleHudOverlay" checked /><span>HUD</span></label>
+        <button class="btn-solid sm" id="renderBroadcastBtn">Export MP4</button>
       </div>
     </div>
 
-    <!-- MAIN STUDIO WORKSPACE (PREVIEW + AI COPILOT) -->
-    <div class="studio-grid">
-      <!-- LEFT: VIDEO MONITOR & LIVE CV CANVAS -->
-      <section class="monitor-panel">
-        <div class="monitor-header">
-          <div class="monitor-badges">
-            <span class="badge-chip badge-live" id="monitorStageBadge">MONITOR READY</span>
-            <span class="badge-chip" id="monitorFilterBadge">Filter: ESPN Pro Broadcast</span>
-            <span class="badge-chip" id="monitorAspectBadge">16:9</span>
+    <!-- MONITOR + DIRECTOR WORKSPACE -->
+    <div class="workspace-grid">
+      <!-- LEFT: MONITOR -->
+      <section class="monitor-wrap">
+        <div class="monitor-meta-row">
+          <div class="meta-pills">
+            <span class="m-tag" id="monitorStageBadge">READY</span>
+            <span class="m-tag" id="monitorFilterBadge">Broadcast</span>
+            <span class="m-tag" id="monitorAspectBadge">16:9</span>
           </div>
-          <div class="monitor-timecode" id="timecodeDisplay">00:00.00 / 00:00.00</div>
+          <span class="tc-readout" id="timecodeDisplay">00:00.00 / 00:00.00</span>
         </div>
 
-        <div class="video-stage-container" id="videoStageContainer">
-          <div class="video-aspect-box" id="videoAspectBox">
+        <div class="stage-box" id="videoStageContainer">
+          <div class="aspect-frame" id="videoAspectBox">
             <video id="studioVideo" playsinline crossorigin="anonymous"></video>
             <canvas id="cvOverlayCanvas"></canvas>
 
-            <!-- Live AI Analysis Scanner Overlay -->
-            <div class="ai-scanner-overlay hidden" id="aiScannerOverlay">
-              <div class="scanner-beam"></div>
-              <div class="scanner-card">
-                <div class="spinner-ring"></div>
-                <div>
-                  <div class="scanner-stage" id="scannerStageText">INITIALIZING AI PIPELINE...</div>
-                  <div class="scanner-msg" id="scannerMsgText">Sampling frames &amp; audio PCM</div>
-                  <div class="progress-bar-track">
-                    <div class="progress-bar-fill" id="scannerProgressBar" style="width: 8%"></div>
-                  </div>
+            <div class="scanner-layer hidden" id="aiScannerOverlay">
+              <div class="scan-line"></div>
+              <div class="scan-pill">
+                <div class="scan-spin"></div>
+                <div class="scan-info">
+                  <div class="scan-stage" id="scannerStageText">ANALYZING</div>
+                  <div class="scan-msg" id="scannerMsgText">Sampling frames...</div>
+                  <div class="scan-track"><div class="scan-fill" id="scannerProgressBar" style="width:10%"></div></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- PLAYBACK CONTROLS -->
-        <div class="transport-bar">
-          <div class="transport-btns">
-            <button class="t-btn" id="playPauseBtn" title="Play / Pause">▶</button>
-            <button class="t-btn" id="skipBackBtn" title="-2s">↺ 2s</button>
-            <button class="t-btn" id="skipFwdBtn" title="+2s">2s ↻</button>
+        <div class="transport-strip">
+          <div class="t-controls">
+            <button class="t-btn" id="playPauseBtn">▶</button>
+            <button class="t-btn" id="skipBackBtn">-2s</button>
+            <button class="t-btn" id="skipFwdBtn">+2s</button>
           </div>
           <input type="range" id="scrubberSlider" min="0" max="100" step="0.01" value="0" class="scrubber" />
-          <div class="quick-style-strip">
-            <span class="strip-label">Quick LUT:</span>
-            <button class="lut-chip active" data-prompt="Apply ESPN pro broadcast style">ESPN</button>
+          <div class="lut-bar">
+            <button class="lut-chip active" data-prompt="Apply ESPN pro broadcast style">Broadcast</button>
             <button class="lut-chip" data-prompt="Turn on illustrated comic anime style">Illustrated</button>
             <button class="lut-chip" data-prompt="Switch to iQOO neon cyber esports style">Neon</button>
-            <button class="lut-chip" data-prompt="Make this 9:16 vertical shorts with viral captions">9:16 Viral</button>
+            <button class="lut-chip" data-prompt="Apply 16mm vintage cinema film style">16mm</button>
+            <button class="lut-chip" data-prompt="Make this 9:16 vertical shorts with viral captions">9:16</button>
           </div>
         </div>
       </section>
 
-      <!-- RIGHT: VOICE + CHAT CLAUDE AI DIRECTOR & SCORE EDITOR -->
-      <aside class="copilot-panel">
-        <div class="copilot-tabs">
-          <button class="c-tab active" data-ctab="director">🎙 Voice &amp; Claude Director</button>
-          <button class="c-tab" data-ctab="events">🎛 Events &amp; Score</button>
-          <button class="c-tab" data-ctab="exports">📦 Clips &amp; Export</button>
+      <!-- RIGHT: COMMAND CONSOLE -->
+      <aside class="console-wrap">
+        <div class="console-tabs">
+          <button class="c-tab active" data-ctab="director">Direct</button>
+          <button class="c-tab" data-ctab="events">Score &amp; Events</button>
+          <button class="c-tab" data-ctab="exports">Exports</button>
         </div>
 
-        <!-- TAB 1: VOICE & CHAT DIRECTOR -->
+        <!-- TAB 1: VOICE & COMMAND DIRECTOR -->
         <div class="c-pane active" id="paneDirector">
-          <div class="voice-hero-box">
-            <button class="mic-btn" id="voiceMicBtn" title="Hold or click to speak your edit instructions">
+          <div class="voice-orb-bar">
+            <button class="mic-btn" id="voiceMicBtn" title="Speak edit command">
               <span class="mic-ring"></span>
-              <span class="mic-glyph">🎙</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
             </button>
-            <div class="voice-meta">
-              <strong id="voiceStatusTitle">Tap Mic to Direct by Voice</strong>
-              <span id="voiceStatusSub">Or type how you want the video edited below</span>
+            <div class="voice-copy">
+              <strong id="voiceStatusTitle">Voice Director</strong>
+              <span id="voiceStatusSub">Speak or command your cut</span>
             </div>
           </div>
 
-          <div class="chat-log" id="directorChatLog">
-            <div class="chat-msg assistant">
-              <div class="chat-sender">SHOTZ.AI DIRECTOR · CLAUDE ENGINE</div>
-              <p>Welcome to the studio! Run AI Detection or tell me what style, scoreboard, speed-ramp, illustration filter, or chord HUD you want.</p>
+          <div class="cmd-history" id="directorChatLog">
+            <div class="cmd-entry assistant">
+              <span class="cmd-tag">DIRECTOR</span>
+              <p>Awaiting analysis or edit instruction.</p>
             </div>
           </div>
 
-          <div class="prompt-suggestions">
-            <button class="sugg-chip" data-prompt="Make this look like ESPN pro broadcast with 0.5x slow-mo on the last hit">ESPN + Slow-Mo</button>
-            <button class="sugg-chip" data-prompt="Turn on illustrated comic anime filter with viral captions and 9:16 reels">Illustrated Comic 9:16</button>
-            <button class="sugg-chip" data-prompt="Set score to 7-5 and rename teams to Yagna Aces vs Challengers">Score 7-5 + Teams</button>
-            <button class="sugg-chip" data-prompt="Switch to Guitar mode and show Am F C G chord diagrams">Guitar Chords Am-F-C-G</button>
+          <div class="quick-prompts">
+            <button class="sugg-chip" data-prompt="Make this ESPN pro broadcast with 0.5x slow-mo on the last hit">Slow-mo Smash</button>
+            <button class="sugg-chip" data-prompt="Turn on illustrated comic anime filter with viral captions and 9:16 reels">Comic 9:16</button>
+            <button class="sugg-chip" data-prompt="Set score to 7-5 and rename teams to Aces vs Rivals">Score 7–5</button>
+            <button class="sugg-chip" data-prompt="Switch to Guitar mode and show Am F C G chord diagrams">Guitar Chords</button>
           </div>
 
-          <form class="chat-input-row" id="directorPromptForm">
-            <input type="text" id="directorPromptInput" placeholder="Tell Claude how to edit (e.g. 'Add neon zoom + score 8-6')..." autocomplete="off" />
-            <button type="submit" class="btn-send" id="directorSendBtn">Direct →</button>
+          <form class="cmd-form" id="directorPromptForm">
+            <input type="text" id="directorPromptInput" placeholder="Command Claude (e.g. 'Illustrated 9:16 + score 7-5')..." autocomplete="off" />
+            <button type="submit" id="directorSendBtn">Run</button>
           </form>
         </div>
 
-        <!-- TAB 2: EVENTS & HUMAN CORRECTION -->
+        <!-- TAB 2: SCORE & EVENTS -->
         <div class="c-pane" id="paneEvents">
-          <div class="score-editor-card">
-            <div class="card-head">
-              <span>LIVE SCOREBOARD CORRECTION</span>
-              <span class="source-tag" id="scoreSourceBadge">manual_or_detected</span>
+          <div class="score-box">
+            <div class="box-head">
+              <span>SCOREBOARD</span>
+              <span class="src-badge" id="scoreSourceBadge">detected</span>
             </div>
-            <div class="score-inputs-grid">
-              <div class="team-col">
+            <div class="score-grid">
+              <div class="s-col">
                 <input type="text" id="teamAInput" value="Team Near" />
-                <div class="stepper">
+                <div class="s-step">
                   <button type="button" id="scoreAMinus">-</button>
                   <span id="scoreAVal">4</span>
                   <button type="button" id="scoreAPlus">+</button>
                 </div>
               </div>
-              <div class="vs-sep">VS</div>
-              <div class="team-col">
+              <span class="s-vs">:</span>
+              <div class="s-col">
                 <input type="text" id="teamBInput" value="Team Far" />
-                <div class="stepper">
+                <div class="s-step">
                   <button type="button" id="scoreBMinus">-</button>
                   <span id="scoreBVal">3</span>
                   <button type="button" id="scoreBPlus">+</button>
                 </div>
               </div>
             </div>
-            <button class="btn-save-score" id="saveScoreBtn">Save Correction (Logs user_correction)</button>
+            <button class="btn-subtle full" id="saveScoreBtn">Save Correction</button>
           </div>
 
-          <div class="events-list-wrap">
-            <div class="card-head">
-              <span>DETECTED TIMELINE EVENTS</span>
-              <span id="eventsCountLabel">0 events</span>
+          <div class="ev-wrap">
+            <div class="box-head">
+              <span>EVENTS</span>
+              <span id="eventsCountLabel">0</span>
             </div>
-            <div id="eventsListContainer" class="events-list"></div>
+            <div id="eventsListContainer" class="ev-list"></div>
           </div>
         </div>
 
-        <!-- TAB 3: EXPORTS & HIGHLIGHT CLIPS -->
+        <!-- TAB 3: EXPORTS -->
         <div class="c-pane" id="paneExports">
-          <div id="renderStatusBox" class="render-status-box hidden">
-            <div class="scanner-stage" id="renderStageLabel">RENDERING H.264 BROADCAST...</div>
-            <div class="progress-bar-track">
-              <div class="progress-bar-fill" id="renderProgressBar" style="width: 0%"></div>
-            </div>
-            <div class="scanner-msg" id="renderMsgLabel">Waiting...</div>
+          <div id="renderStatusBox" class="render-box hidden">
+            <div class="scan-stage" id="renderStageLabel">EXPORTING</div>
+            <div class="scan-track full"><div class="scan-fill" id="renderProgressBar" style="width:0%"></div></div>
+            <div class="scan-msg" id="renderMsgLabel">Preparing...</div>
           </div>
-
-          <div id="exportsGallery" class="exports-gallery">
-            <div class="empty-exports">
-              <p>Click <strong>"🎬 Export MP4 + Clips"</strong> above to render the processed broadcast video and extract 16:9 &amp; 9:16 highlight clips.</p>
-            </div>
+          <div id="exportsGallery" class="exports-list">
+            <div class="empty-msg">Click <strong>Export MP4</strong> to render broadcast &amp; 9:16 highlight clips.</div>
           </div>
         </div>
       </aside>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- BOTTOM: DAVINCI-STYLE LIVE BUILDING MULTI-TRACK TIMELINE  -->
-    <!-- ========================================================= -->
-    <section class="timeline-dock">
-      <div class="timeline-header">
-        <div class="tl-title">
-          <span class="tl-dot"></span>
-          <strong>AI DIRECTOR TIMELINE</strong>
-          <span class="tl-sub" id="tlBuildStatus">Idle · Waiting for analysis</span>
+    <!-- DAVINCI MULTI-TRACK TIMELINE -->
+    <section class="nle-dock">
+      <div class="nle-head">
+        <div class="nle-title">
+          <span>TIMELINE</span>
+          <span class="nle-status" id="tlBuildStatus">Idle</span>
         </div>
-        <div class="tl-legend">
-          <span class="leg"><i style="background:#38bdf8"></i>CV Rally/Chord</span>
-          <span class="leg"><i style="background:#f59e0b"></i>Impact Peak</span>
-          <span class="leg"><i style="background:#00f5a0"></i>HUD / Caption</span>
-          <span class="leg"><i style="background:#a855f7"></i>Speed / Zoom</span>
-          <span class="leg"><i style="background:#fb7185"></i>Highlight Cut</span>
+        <div class="nle-keys">
+          <span><i class="k-cv"></i>CV</span>
+          <span><i class="k-hit"></i>Hit</span>
+          <span><i class="k-hud"></i>HUD</span>
+          <span><i class="k-fx"></i>FX</span>
+          <span><i class="k-cut"></i>Clip</span>
         </div>
       </div>
 
-      <div class="timeline-scroll-area" id="timelineScrollArea">
-        <div class="timeline-canvas" id="timelineCanvas">
-          <!-- Playhead -->
-          <div class="tl-playhead" id="tlPlayhead" style="left: 110px;">
-            <div class="playhead-cap"></div>
-            <div class="playhead-line"></div>
+      <div class="nle-scroll">
+        <div class="nle-canvas" id="timelineCanvas">
+          <div class="tl-playhead" id="tlPlayhead" style="left:96px;">
+            <div class="ph-head"></div>
+            <div class="ph-line"></div>
           </div>
 
-          <!-- Ruler -->
-          <div class="tl-row tl-ruler-row">
-            <div class="tl-label">TIMECODE</div>
+          <div class="tl-row ruler-row">
+            <div class="tl-lbl">TC</div>
             <div class="tl-lane" id="tlRulerLane"></div>
           </div>
-
-          <!-- V1 SOURCE -->
           <div class="tl-row">
-            <div class="tl-label"><span class="track-tag v1">V1</span> SOURCE</div>
+            <div class="tl-lbl">V1 SRC</div>
             <div class="tl-lane" id="tlLaneV1"></div>
           </div>
-
-          <!-- V2 CV DETECTIONS -->
           <div class="tl-row">
-            <div class="tl-label"><span class="track-tag v2">V2</span> CV VISION</div>
+            <div class="tl-lbl">V2 CV</div>
             <div class="tl-lane" id="tlLaneV2"></div>
           </div>
-
-          <!-- V3 AI DIRECTOR -->
           <div class="tl-row">
-            <div class="tl-label"><span class="track-tag v3">V3</span> AI DIRECTOR</div>
+            <div class="tl-lbl">V3 DIR</div>
             <div class="tl-lane" id="tlLaneV3"></div>
           </div>
-
-          <!-- A1 AUDIO TRANSIENTS -->
           <div class="tl-row">
-            <div class="tl-label"><span class="track-tag a1">A1</span> AUDIO PCM</div>
+            <div class="tl-lbl">A1 PCM</div>
             <div class="tl-lane" id="tlLaneA1"></div>
           </div>
-
-          <!-- CLIPS OUT -->
           <div class="tl-row">
-            <div class="tl-label"><span class="track-tag clp">CLIPS</span> AUTO-CUTS</div>
+            <div class="tl-lbl">CUTS</div>
             <div class="tl-lane" id="tlLaneClips"></div>
           </div>
         </div>

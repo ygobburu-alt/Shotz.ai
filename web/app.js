@@ -1,14 +1,14 @@
-/* Shotz.ai Frontend Controller — Live CV Canvas, DaVinci Timeline & Voice Claude Director */
+/* Shotz.ai Controller — Minimal Editorial Studio, Live CV Canvas & Voice Claude Director */
 
 const CHORD_FINGERINGS = {
-  Am: { frets: [-1, 0, 2, 2, 1, 0], bar: null },
-  F:  { frets: [1, 3, 3, 2, 1, 1], bar: 1 },
-  C:  { frets: [-1, 3, 2, 0, 1, 0], bar: null },
-  G:  { frets: [3, 2, 0, 0, 0, 3], bar: null },
-  Em: { frets: [0, 2, 2, 0, 0, 0], bar: null },
-  Dm: { frets: [-1, -1, 0, 2, 3, 1], bar: null },
-  D:  { frets: [-1, -1, 0, 2, 3, 2], bar: null },
-  E:  { frets: [0, 2, 2, 1, 0, 0], bar: null },
+  Am: { frets: [-1, 0, 2, 2, 1, 0] },
+  F:  { frets: [1, 3, 3, 2, 1, 1] },
+  C:  { frets: [-1, 3, 2, 0, 1, 0] },
+  G:  { frets: [3, 2, 0, 0, 0, 3] },
+  Em: { frets: [0, 2, 2, 0, 0, 0] },
+  Dm: { frets: [-1, -1, 0, 2, 3, 1] },
+  D:  { frets: [-1, -1, 0, 2, 3, 2] },
+  E:  { frets: [0, 2, 2, 1, 0, 0] },
 };
 
 const state = {
@@ -24,7 +24,6 @@ const state = {
   isListening: false,
 };
 
-// DOM refs
 const el = (id) => document.getElementById(id);
 
 function showView(name) {
@@ -56,12 +55,9 @@ async function apiJson(url, opts = {}) {
 async function checkHealth() {
   try {
     const h = await apiJson("/api/health");
-    const txt = h.claude_configured
-      ? `Claude API Ready (${h.claude_model})`
-      : "CV + Local AI Director Ready";
-    el("engineStatusText").textContent = txt;
+    el("engineStatusText").textContent = h.claude_configured ? "Claude + CV" : "Local AI + CV";
   } catch {
-    el("engineStatusText").textContent = "Backend Offline";
+    el("engineStatusText").textContent = "Offline";
   }
 }
 
@@ -79,34 +75,25 @@ async function launchProject({ name, mode, sourceType, livestreamUrl = null, fil
   const created = await apiJson("/api/projects", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      name,
-      mode,
-      source_type: sourceType,
-      livestream_url: livestreamUrl,
-    }),
+    body: JSON.stringify({ name, mode, source_type: sourceType, livestream_url: livestreamUrl }),
   });
 
   state.projectId = created.project_id;
   el("studioProjectTitle").textContent = name;
-  el("studioProjectMeta").textContent = `ID: ${created.project_id} · Mode: ${mode.toUpperCase()}`;
-
+  el("studioProjectMeta").textContent = mode.toUpperCase();
   showView("studio");
 
   if (file) {
     const fd = new FormData();
     fd.append("file", file);
     fd.append("mode", mode);
-    const up = await apiJson(`/api/projects/${state.projectId}/upload`, {
-      method: "POST",
-      body: fd,
-    });
+    const up = await apiJson(`/api/projects/${state.projectId}/upload`, { method: "POST", body: fd });
     setVideoSource(up.source_video_url);
   } else if (created.source_video_url) {
     setVideoSource(created.source_video_url);
   }
 
-  appendChat("assistant", `Loaded "${name}" (${mode.toUpperCase()} mode). Running live computer vision & audio transient detection...`);
+  appendChat("assistant", `Loaded "${name}". Scanning frames & audio...`);
   await runAnalysis();
 }
 
@@ -114,7 +101,7 @@ function setVideoSource(url) {
   const vid = el("studioVideo");
   vid.src = url;
   vid.load();
-  el("exportsGallery").innerHTML = `<div class="empty-exports"><p>Click <strong>"🎬 Export MP4 + Clips"</strong> above to render the processed broadcast video and extract 16:9 &amp; 9:16 highlight clips.</p></div>`;
+  el("exportsGallery").innerHTML = `<div class="empty-msg">Click <strong>Export MP4</strong> to render broadcast &amp; 9:16 highlight clips.</div>`;
 }
 
 function updateModePills(mode) {
@@ -124,14 +111,14 @@ function updateModePills(mode) {
 }
 
 /* ========================================================= */
-/* LIVE ANALYSIS + STREAMING TIMELINE BUILD                  */
+/* LIVE ANALYSIS + TIMELINE BUILD                            */
 /* ========================================================= */
 async function runAnalysis() {
   if (!state.projectId || state.isAnalyzing) return;
   state.isAnalyzing = true;
   el("aiScannerOverlay").classList.remove("hidden");
-  el("monitorStageBadge").textContent = "AI ANALYZING...";
-  el("tlBuildStatus").textContent = "Building tracks live as AI detects events...";
+  el("monitorStageBadge").textContent = "SCANNING";
+  el("tlBuildStatus").textContent = "Detecting...";
   resetTimeline();
 
   try {
@@ -141,21 +128,15 @@ async function runAnalysis() {
 
     let done = false;
     while (!done) {
-      await new Promise((r) => setTimeout(r, 320));
+      await new Promise((r) => setTimeout(r, 300));
       const st = await apiJson(`/api/projects/${state.projectId}/status`);
       el("scannerStageText").textContent = (st.stage || "working").toUpperCase();
       el("scannerMsgText").textContent = st.message || "Processing...";
       el("scannerProgressBar").style.width = `${st.percent || 10}%`;
 
-      if (st.partial && st.partial.waveform) {
-        renderWaveformPreview(st.partial.waveform);
-      }
-
-      if (st.phase === "analyzed") {
-        done = true;
-      } else if (st.phase === "error") {
-        throw new Error(st.message || "Analysis error");
-      }
+      if (st.partial && st.partial.waveform) renderWaveformPreview(st.partial.waveform);
+      if (st.phase === "analyzed") done = true;
+      else if (st.phase === "error") throw new Error(st.message || "Analysis error");
     }
 
     const data = await apiJson(`/api/projects/${state.projectId}/events`);
@@ -167,12 +148,12 @@ async function runAnalysis() {
     renderEventsList();
     applyVisualPlanBadges();
 
-    el("monitorStageBadge").textContent = "DETECTIONS LIVE";
-    el("tlBuildStatus").textContent = `Built ${state.analysis.events.length} CV/Audio events · ${state.plan.highlights.length} clips`;
-    appendChat("assistant", state.plan.assistant_reply || "Timeline built! Tell me by voice or text how you'd like to direct or style this edit.");
+    el("monitorStageBadge").textContent = "LIVE";
+    el("tlBuildStatus").textContent = `${state.analysis.events.length} events · ${state.plan.highlights.length} clips`;
+    appendChat("assistant", state.plan.summary || "Timeline ready.");
   } catch (err) {
     el("monitorStageBadge").textContent = "ERROR";
-    appendChat("assistant", `Analysis failed: ${err.message}`);
+    appendChat("assistant", `Error: ${err.message}`);
   } finally {
     state.isAnalyzing = false;
     el("aiScannerOverlay").classList.add("hidden");
@@ -180,7 +161,7 @@ async function runAnalysis() {
 }
 
 /* ========================================================= */
-/* DAVINCI-STYLE MULTI-TRACK TIMELINE                        */
+/* NLE TIMELINE                                              */
 /* ========================================================= */
 function resetTimeline() {
   ["tlRulerLane", "tlLaneV1", "tlLaneV2", "tlLaneV3", "tlLaneA1", "tlLaneClips"].forEach((id) => {
@@ -196,8 +177,8 @@ function renderWaveformPreview(wave) {
     const bar = document.createElement("div");
     bar.className = "wave-bar";
     bar.style.left = `${(i / n) * 100}%`;
-    bar.style.width = `${Math.max(0.5, 90 / n)}%`;
-    bar.style.height = `${Math.max(12, Math.round(amp * 90))}%`;
+    bar.style.width = `${Math.max(0.5, 88 / n)}%`;
+    bar.style.height = `${Math.max(12, Math.round(amp * 88))}%`;
     lane.appendChild(bar);
   });
 }
@@ -206,7 +187,6 @@ async function animateBuildTimeline() {
   if (!state.analysis || !state.plan) return;
   const dur = Math.max(1, state.analysis.duration_seconds);
 
-  // Ruler ticks
   const ruler = el("tlRulerLane");
   ruler.innerHTML = "";
   const step = dur > 30 ? 5 : 2;
@@ -218,35 +198,30 @@ async function animateBuildTimeline() {
     ruler.appendChild(tick);
   }
 
-  // V1 Source block
   const v1 = el("tlLaneV1");
   v1.innerHTML = "";
   const srcBlk = document.createElement("div");
   srcBlk.className = "tl-block blk-v1";
   srcBlk.style.left = "0%";
   srcBlk.style.width = "100%";
-  srcBlk.textContent = `${state.analysis.filename} (${dur.toFixed(1)}s · ${state.analysis.width}x${state.analysis.height})`;
+  srcBlk.textContent = `${state.analysis.filename} · ${dur.toFixed(1)}s`;
   v1.appendChild(srcBlk);
 
-  // A1 Waveform + impact spikes
   const a1 = el("tlLaneA1");
   a1.innerHTML = "";
   renderWaveformPreview(state.analysis.waveform);
 
-  await new Promise((r) => setTimeout(r, 140));
+  await new Promise((r) => setTimeout(r, 120));
 
-  // V2 CV Detections
   const v2 = el("tlLaneV2");
   v2.innerHTML = "";
-  const cvEvents = state.analysis.events.filter((e) =>
-    ["rally", "chord_change", "shot_impact"].includes(e.type)
-  );
+  const cvEvents = state.analysis.events.filter((e) => ["rally", "chord_change", "shot_impact"].includes(e.type));
   for (const ev of cvEvents) {
     if (ev.type === "shot_impact") {
       const dm = document.createElement("div");
       dm.className = "tl-diamond";
       dm.style.left = `${(ev.timestamp_seconds / dur) * 100}%`;
-      dm.title = `${ev.label} @ ${ev.timestamp_seconds}s (${Math.round(ev.confidence * 100)}%)`;
+      dm.title = `${ev.label} @ ${ev.timestamp_seconds}s`;
       dm.onclick = (e) => { e.stopPropagation(); seekTo(ev.timestamp_seconds); };
       v2.appendChild(dm);
     } else {
@@ -254,16 +229,13 @@ async function animateBuildTimeline() {
       b.className = `tl-block ${ev.type === "chord_change" ? "blk-chord" : "blk-rally"}`;
       b.style.left = `${(ev.start_seconds / dur) * 100}%`;
       b.style.width = `${Math.max(4, ((ev.end_seconds - ev.start_seconds) / dur) * 100)}%`;
-      b.textContent = `${ev.label} · ${Math.round(ev.confidence * 100)}%`;
-      b.title = `${ev.label} (${ev.source})`;
+      b.textContent = `${ev.label}`;
       b.onclick = (e) => { e.stopPropagation(); seekTo(ev.start_seconds); };
       v2.appendChild(b);
     }
   }
 
-  await new Promise((r) => setTimeout(r, 150));
-
-  // V3 AI Director Graphics
+  await new Promise((r) => setTimeout(r, 130));
   renderDirectorTracks();
 }
 
@@ -279,12 +251,11 @@ function renderDirectorTracks() {
     b.className = `tl-block ${isFx ? "blk-fx" : "blk-hud"}`;
     b.style.left = `${(g.start_seconds / dur) * 100}%`;
     b.style.width = `${Math.max(4, ((g.end_seconds - g.start_seconds) / dur) * 100)}%`;
-    b.textContent = `${g.type.toUpperCase()}: ${g.text}`;
+    b.textContent = `${g.type.replace("_", " ").toUpperCase()} · ${g.text}`;
     b.onclick = (e) => { e.stopPropagation(); seekTo(g.start_seconds); };
     v3.appendChild(b);
   }
 
-  // CLIPS OUT
   const clp = el("tlLaneClips");
   clp.innerHTML = "";
   for (const h of state.plan.highlights) {
@@ -292,14 +263,14 @@ function renderDirectorTracks() {
     b.className = "tl-block blk-clip";
     b.style.left = `${(h.start_seconds / dur) * 100}%`;
     b.style.width = `${Math.max(6, ((h.end_seconds - h.start_seconds) / dur) * 100)}%`;
-    b.textContent = `✂ ${h.title} (${(h.end_seconds - h.start_seconds).toFixed(1)}s)`;
+    b.textContent = `${h.title} (${(h.end_seconds - h.start_seconds).toFixed(1)}s)`;
     b.onclick = (e) => { e.stopPropagation(); seekTo(h.start_seconds, true); };
     clp.appendChild(b);
   }
 }
 
 /* ========================================================= */
-/* LIVE VIDEO + REAL-TIME CV CANVAS OVERLAYS                 */
+/* VIDEO MONITOR + REAL-TIME CANVAS OVERLAYS                 */
 /* ========================================================= */
 function seekTo(sec, autoplay = false) {
   const vid = el("studioVideo");
@@ -314,29 +285,25 @@ function getTelemetryAt(t) {
   let bestDiff = Math.abs(arr[0].t - t);
   for (let i = 1; i < arr.length; i++) {
     const d = Math.abs(arr[i].t - t);
-    if (d < bestDiff) {
-      bestDiff = d;
-      best = arr[i];
-    }
+    if (d < bestDiff) { bestDiff = d; best = arr[i]; }
   }
   return best;
 }
 
 function applyVisualPlanBadges() {
   if (!state.plan) return;
-  el("monitorFilterBadge").textContent = `Filter: ${state.plan.filter.label}`;
+  el("monitorFilterBadge").textContent = state.plan.filter.label;
   el("monitorAspectBadge").textContent = state.plan.aspect_ratio;
   el("studioProjectTitle").textContent = state.plan.title;
-  el("studioProjectMeta").textContent = state.plan.subtitle;
+  el("studioProjectMeta").textContent = `${state.plan.aspect_ratio} · ${state.plan.highlights.length} clips`;
   el("videoAspectBox").classList.toggle("portrait-9-16", state.plan.aspect_ratio === "9:16");
 
-  // Live CSS filter on <video>
   const f = state.plan.filter;
   const vid = el("studioVideo");
   if (f.illustration_mode) {
-    vid.style.filter = `contrast(1.42) saturate(1.55) brightness(1.04)`;
+    vid.style.filter = `contrast(1.42) saturate(1.5) brightness(1.03)`;
   } else if (f.preset === "neon_cyber") {
-    vid.style.filter = `contrast(1.22) saturate(1.35) hue-rotate(-8deg)`;
+    vid.style.filter = `contrast(1.22) saturate(1.32) hue-rotate(-8deg)`;
   } else if (f.preset === "vintage_film") {
     vid.style.filter = `sepia(0.32) contrast(1.08) saturate(0.85)`;
   } else {
@@ -347,28 +314,27 @@ function applyVisualPlanBadges() {
 function drawChordDiagram(ctx, chordName, x, y, w, h, accent) {
   const fing = CHORD_FINGERINGS[chordName] || CHORD_FINGERINGS.C;
   ctx.save();
-  ctx.fillStyle = "rgba(10, 14, 24, 0.88)";
+  ctx.fillStyle = "rgba(9, 9, 11, 0.88)";
   ctx.strokeStyle = accent;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 10);
+  ctx.roundRect(x, y, w, h, 8);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = accent;
-  ctx.font = "bold 11px 'JetBrains Mono', monospace";
-  ctx.fillText("CHORD DETECTED", x + 12, y + 18);
+  ctx.font = "600 10px 'JetBrains Mono', monospace";
+  ctx.fillText("CHORD", x + 12, y + 18);
 
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 26px 'Space Grotesk', sans-serif";
-  ctx.fillText(chordName, x + 12, y + 46);
+  ctx.fillStyle = "#fafafa";
+  ctx.font = "700 24px 'Space Grotesk', sans-serif";
+  ctx.fillText(chordName, x + 12, y + 44);
 
-  // Mini 6-string x 4-fret grid
   const gx = x + 14;
-  const gy = y + 58;
+  const gy = y + 54;
   const gw = w - 28;
-  const gh = h - 72;
-  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+  const gh = h - 68;
+  ctx.strokeStyle = "rgba(255,255,255,0.28)";
   ctx.lineWidth = 1;
   for (let s = 0; s < 6; s++) {
     const sx = gx + (s * gw) / 5;
@@ -383,7 +349,7 @@ function drawChordDiagram(ctx, chordName, x, y, w, h, accent) {
     if (fr > 0) {
       const fy = gy + ((fr - 0.5) * gh) / 4;
       ctx.fillStyle = accent;
-      ctx.beginPath(); ctx.arc(sx, fy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx, fy, 4, 0, Math.PI * 2); ctx.fill();
     }
   });
   ctx.restore();
@@ -407,7 +373,6 @@ function renderOverlayLoop() {
   const t = vid.currentTime || 0;
   const dur = vid.duration || (state.analysis ? state.analysis.duration_seconds : 0);
 
-  // Sync timecode & scrubber & playhead
   el("timecodeDisplay").textContent = `${fmtTime(t)} / ${fmtTime(dur)}`;
   if (dur > 0) {
     el("scrubberSlider").max = dur;
@@ -415,11 +380,10 @@ function renderOverlayLoop() {
     const lane = el("tlLaneV1");
     if (lane) {
       const laneW = lane.getBoundingClientRect().width;
-      el("tlPlayhead").style.left = `${110 + (t / dur) * laneW}px`;
+      el("tlPlayhead").style.left = `${96 + (t / dur) * laneW}px`;
     }
   }
 
-  // Real playback speed ramp & zoom preview
   let activeSpeed = 1.0;
   let activeZoom = 1.0;
   if (state.plan) {
@@ -430,14 +394,11 @@ function renderOverlayLoop() {
       }
     }
   }
-  if (Math.abs(vid.playbackRate - activeSpeed) > 0.05) {
-    vid.playbackRate = activeSpeed;
-  }
+  if (Math.abs(vid.playbackRate - activeSpeed) > 0.05) vid.playbackRate = activeSpeed;
   vid.style.transform = activeZoom > 1.01 ? `scale(${activeZoom})` : "scale(1)";
 
-  // 1. CV Bounding Boxes Layer
-  const showBoxes = el("toggleCvBoxes").checked;
-  if (showBoxes && state.analysis) {
+  // 1. CV Boxes
+  if (el("toggleCvBoxes").checked && state.analysis) {
     const tel = getTelemetryAt(t);
     if (tel && tel.tracks) {
       tel.tracks.forEach((tr) => {
@@ -445,137 +406,111 @@ function renderOverlayLoop() {
         const by = tr.y * h;
         const bw = tr.w * w;
         const bh = tr.h * h;
-        const col = tr.team === "A" ? "#00d9f5" : "#f59e0b";
+        const col = tr.team === "A" ? "#d9f99d" : "#38bdf8";
 
         ctx.save();
         ctx.strokeStyle = col;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
         ctx.strokeRect(bx, by, bw, bh);
 
-        // Corner accents
         ctx.fillStyle = col;
-        ctx.font = "bold 10px 'JetBrains Mono', monospace";
-        const tag = `${tr.id} · ${tr.label}`;
+        ctx.font = "600 10px 'JetBrains Mono', monospace";
+        const tag = tr.id;
         const tw = ctx.measureText(tag).width + 8;
-        ctx.fillRect(bx, Math.max(0, by - 16), tw, 15);
-        ctx.fillStyle = "#041016";
-        ctx.fillText(tag, bx + 4, Math.max(11, by - 5));
+        ctx.fillRect(bx, Math.max(0, by - 15), tw, 14);
+        ctx.fillStyle = "#09090b";
+        ctx.fillText(tag, bx + 4, Math.max(10, by - 4));
         ctx.restore();
       });
     }
 
-    // Impact pulse ring near paddle hit timestamps
     const nearHit = state.analysis.events.find(
-      (e) => e.type === "shot_impact" && Math.abs(e.timestamp_seconds - t) < 0.25
+      (e) => e.type === "shot_impact" && Math.abs(e.timestamp_seconds - t) < 0.22
     );
     if (nearHit) {
       ctx.save();
       ctx.strokeStyle = "#f59e0b";
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(w * 0.5, h * 0.5, 28, 0, Math.PI * 2);
+      ctx.arc(w * 0.5, h * 0.5, 22, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = "#f59e0b";
-      ctx.font = "bold 11px 'JetBrains Mono', monospace";
-      ctx.fillText(`⚡ IMPACT ${Math.round(nearHit.confidence * 100)}%`, w * 0.5 - 48, h * 0.5 - 36);
       ctx.restore();
     }
   }
 
-  // 2. Broadcast HUD Layer
-  const showHud = el("toggleHudOverlay").checked;
-  if (showHud && state.plan) {
-    const accent = state.plan.filter.accent_color || "#00f5a0";
-    const secondary = state.plan.filter.secondary_color || "#00d9f5";
+  // 2. Broadcast HUD
+  if (el("toggleHudOverlay").checked && state.plan) {
+    const accent = "#d9f99d";
+    const secondary = state.plan.filter.secondary_color || "#38bdf8";
     const activeGfx = state.plan.graphics.filter((g) => t >= g.start_seconds && t <= g.end_seconds);
 
-    // Illustrated comic halftone frame border
-    if (state.plan.filter.illustration_mode) {
-      ctx.save();
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 4;
-      ctx.strokeRect(4, 4, w - 8, h - 8);
-      ctx.restore();
-    }
-
-    // Scoreboard
     if (activeGfx.some((g) => g.type === "scoreboard")) {
       ctx.save();
-      const boxW = Math.min(w - 28, 325);
-      ctx.fillStyle = "rgba(10, 14, 24, 0.85)";
-      ctx.fillRect(14, 14, boxW, 44);
+      const boxW = Math.min(w - 28, 280);
+      ctx.fillStyle = "rgba(9, 9, 11, 0.84)";
+      ctx.fillRect(14, 14, boxW, 38);
       ctx.fillStyle = accent;
-      ctx.fillRect(14, 14, 5, 44);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 13px 'Space Grotesk', sans-serif";
+      ctx.fillRect(14, 14, 3, 38);
+      ctx.fillStyle = "#fafafa";
+      ctx.font = "600 12px 'Space Grotesk', sans-serif";
       const s = state.plan.score;
-      ctx.fillText(`${s.label_a}  ${s.player_a} - ${s.player_b}  ${s.label_b}`, 27, 34);
-      ctx.fillStyle = accent;
-      ctx.font = "bold 10px 'JetBrains Mono', monospace";
-      ctx.fillText(`SHOTZ.AI · ${state.plan.filter.label.toUpperCase()}`, 27, 50);
+      ctx.fillText(`${s.label_a}  ${s.player_a} — ${s.player_b}  ${s.label_b}`, 26, 37);
       ctx.restore();
     }
 
-    // Rally badge
     const rallyG = activeGfx.find((g) => g.type === "rally_badge");
     if (rallyG) {
       ctx.save();
-      ctx.fillStyle = "rgba(10, 14, 24, 0.85)";
-      ctx.fillRect(w - 155, 14, 141, 28);
-      ctx.fillStyle = "#ef4444";
-      ctx.beginPath(); ctx.arc(w - 140, 28, 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 11px 'JetBrains Mono', monospace";
-      ctx.fillText(rallyG.text.slice(0, 15), w - 129, 32);
+      ctx.fillStyle = "rgba(9, 9, 11, 0.84)";
+      ctx.fillRect(w - 134, 14, 120, 26);
+      ctx.fillStyle = accent;
+      ctx.font = "600 10px 'JetBrains Mono', monospace";
+      ctx.fillText(rallyG.text.slice(0, 14), w - 122, 31);
       ctx.restore();
     }
 
-    // Speed ramp indicator
     if (activeSpeed < 0.9) {
       ctx.save();
-      ctx.fillStyle = "rgba(168, 85, 247, 0.9)";
-      ctx.fillRect(w - 155, 48, 141, 22);
-      ctx.fillStyle = "#fff";
-      ctx.font = "bold 11px 'JetBrains Mono', monospace";
-      ctx.fillText(`⏪ ${activeSpeed}x SLOW-MO`, w - 144, 63);
+      ctx.fillStyle = "rgba(192, 132, 252, 0.9)";
+      ctx.fillRect(w - 110, 46, 96, 20);
+      ctx.fillStyle = "#09090b";
+      ctx.font = "700 10px 'JetBrains Mono', monospace";
+      ctx.fillText(`${activeSpeed}x SLOW-MO`, w - 102, 59);
       ctx.restore();
     }
 
-    // Guitar Chord HUD
     const chordG = activeGfx.find((g) => g.type === "chord_hud");
     if (chordG) {
-      drawChordDiagram(ctx, chordG.text, w - 144, 52, 130, 134, secondary);
+      drawChordDiagram(ctx, chordG.text, w - 138, 48, 124, 128, secondary);
     }
 
-    // Viral Caption
     const capG = activeGfx.find((g) => g.type === "viral_caption");
     if (capG) {
       ctx.save();
-      ctx.font = "800 18px 'Space Grotesk', sans-serif";
+      ctx.font = "700 17px 'Space Grotesk', sans-serif";
       const txt = capG.text.toUpperCase();
-      const tw = ctx.measureText(txt).width + 24;
+      const tw = ctx.measureText(txt).width + 22;
       const cx = Math.max(14, (w - tw) / 2);
-      ctx.fillStyle = "rgba(6, 8, 15, 0.82)";
-      ctx.fillRect(cx, h * 0.72, tw, 32);
+      ctx.fillStyle = "rgba(9, 9, 11, 0.84)";
+      ctx.fillRect(cx, h * 0.72, tw, 30);
       ctx.fillStyle = accent;
-      ctx.fillText(txt, cx + 12, h * 0.72 + 22);
+      ctx.fillText(txt, cx + 11, h * 0.72 + 21);
       ctx.restore();
     }
 
-    // Lower Third
     const l3G = activeGfx.find((g) => g.type === "lower_third");
     if (l3G) {
       ctx.save();
-      ctx.fillStyle = "rgba(10, 14, 24, 0.9)";
-      ctx.fillRect(14, h - 62, Math.min(w - 28, 360), 48);
+      ctx.fillStyle = "rgba(9, 9, 11, 0.88)";
+      ctx.fillRect(14, h - 56, Math.min(w - 28, 330), 42);
       ctx.fillStyle = secondary;
-      ctx.fillRect(14, h - 62, 5, 48);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 13px 'Space Grotesk', sans-serif";
-      ctx.fillText(l3G.text.slice(0, 32), 27, h - 41);
-      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(14, h - 56, 3, 42);
+      ctx.fillStyle = "#fafafa";
+      ctx.font = "600 12px 'Space Grotesk', sans-serif";
+      ctx.fillText(l3G.text.slice(0, 30), 25, h - 37);
+      ctx.fillStyle = "#8e8e98";
       ctx.font = "11px 'Inter', sans-serif";
-      ctx.fillText(l3G.subtext.slice(0, 44), 27, h - 23);
+      ctx.fillText(l3G.subtext.slice(0, 42), 25, h - 21);
       ctx.restore();
     }
   }
@@ -584,18 +519,18 @@ function renderOverlayLoop() {
 }
 
 /* ========================================================= */
-/* VOICE + CHAT CLAUDE AI DIRECTOR                           */
+/* VOICE + COMMAND DIRECTOR                                  */
 /* ========================================================= */
 function appendChat(role, text, meta = "") {
   const log = el("directorChatLog");
   const div = document.createElement("div");
-  div.className = `chat-msg ${role}`;
-  const sender = document.createElement("div");
-  sender.className = "chat-sender";
-  sender.textContent = role === "user" ? "YOU (VOICE / TEXT)" : (meta || "SHOTZ.AI DIRECTOR");
+  div.className = `cmd-entry ${role}`;
+  const tag = document.createElement("span");
+  tag.className = "cmd-tag";
+  tag.textContent = role === "user" ? "YOU" : (meta || "DIRECTOR");
   const p = document.createElement("p");
   p.textContent = text;
-  div.appendChild(sender);
+  div.appendChild(tag);
   div.appendChild(p);
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
@@ -603,15 +538,10 @@ function appendChat(role, text, meta = "") {
 
 async function sendDirectorPrompt(promptText) {
   const prompt = (promptText || "").trim();
-  if (!prompt || !state.projectId) return;
-  if (!state.plan) {
-    appendChat("assistant", "Please wait for CV analysis to finish first.");
-    return;
-  }
+  if (!prompt || !state.projectId || !state.plan) return;
 
   appendChat("user", prompt);
   el("directorSendBtn").disabled = true;
-  el("directorSendBtn").textContent = "...";
 
   try {
     const res = await apiJson(`/api/projects/${state.projectId}/director`, {
@@ -625,23 +555,21 @@ async function sendDirectorPrompt(promptText) {
     applyVisualPlanBadges();
     renderDirectorTracks();
     syncScoreEditor();
-    appendChat("assistant", state.plan.assistant_reply, `DIRECTOR · ${state.plan.applied_by.toUpperCase()}`);
+    appendChat("assistant", state.plan.assistant_reply, state.plan.applied_by.toUpperCase());
   } catch (err) {
-    appendChat("assistant", `Could not apply edit: ${err.message}`);
+    appendChat("assistant", `Failed: ${err.message}`);
   } finally {
     el("directorSendBtn").disabled = false;
-    el("directorSendBtn").textContent = "Direct →";
   }
 }
 
 function toggleVoiceInput() {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRec) {
-    el("voiceStatusTitle").textContent = "Voice API unavailable in this browser";
-    el("voiceStatusSub").textContent = "Type your prompt below instead!";
+    el("voiceStatusTitle").textContent = "Speech API unavailable";
+    el("voiceStatusSub").textContent = "Type command below";
     return;
   }
-
   if (state.isListening && state.recognition) {
     state.recognition.stop();
     return;
@@ -654,13 +582,11 @@ function toggleVoiceInput() {
   state.recognition = rec;
   state.isListening = true;
   el("voiceMicBtn").classList.add("listening");
-  el("voiceStatusTitle").textContent = "Listening... Speak your edit!";
-  el("voiceStatusSub").textContent = "e.g. 'Make this illustrated comic style with 9:16 clips'";
+  el("voiceStatusTitle").textContent = "Listening...";
+  el("voiceStatusSub").textContent = "Speak your edit instruction";
 
   rec.onresult = (event) => {
-    const transcript = Array.from(event.results)
-      .map((r) => r[0].transcript)
-      .join("");
+    const transcript = Array.from(event.results).map((r) => r[0].transcript).join("");
     el("directorPromptInput").value = transcript;
     el("voiceStatusSub").textContent = `"${transcript}"`;
     if (event.results[event.results.length - 1].isFinal) {
@@ -668,23 +594,20 @@ function toggleVoiceInput() {
       el("directorPromptInput").value = "";
     }
   };
-
   rec.onerror = (ev) => {
-    el("voiceStatusTitle").textContent = "Mic paused";
-    el("voiceStatusSub").textContent = `Voice error: ${ev.error}. You can type below.`;
+    el("voiceStatusTitle").textContent = "Voice paused";
+    el("voiceStatusSub").textContent = ev.error;
   };
-
   rec.onend = () => {
     state.isListening = false;
     el("voiceMicBtn").classList.remove("listening");
-    el("voiceStatusTitle").textContent = "Tap Mic to Direct by Voice";
+    el("voiceStatusTitle").textContent = "Voice Director";
   };
-
   rec.start();
 }
 
 /* ========================================================= */
-/* SCORE & EVENT CORRECTION                                  */
+/* SCORE & EVENTS                                            */
 /* ========================================================= */
 function syncScoreEditor() {
   if (!state.plan) return;
@@ -693,13 +616,13 @@ function syncScoreEditor() {
   el("teamBInput").value = s.label_b;
   el("scoreAVal").textContent = s.player_a;
   el("scoreBVal").textContent = s.player_b;
-  el("scoreSourceBadge").textContent = s.source || "manual_or_detected";
+  el("scoreSourceBadge").textContent = s.source || "detected";
 }
 
 function renderEventsList() {
   const wrap = el("eventsListContainer");
   if (!state.analysis) return;
-  el("eventsCountLabel").textContent = `${state.analysis.events.length} events`;
+  el("eventsCountLabel").textContent = `${state.analysis.events.length}`;
   wrap.innerHTML = "";
   state.analysis.events.forEach((ev) => {
     const row = document.createElement("div");
@@ -707,9 +630,9 @@ function renderEventsList() {
     row.innerHTML = `
       <div>
         <strong>${ev.label || ev.type}</strong>
-        <div style="font-size:0.68rem;color:#94a3b8">${ev.type} · ${ev.source} · ${Math.round(ev.confidence * 100)}%</div>
+        <div style="font-size:0.65rem;color:#8e8e98">${ev.source} · ${Math.round(ev.confidence * 100)}%</div>
       </div>
-      <span class="ev-time">${ev.start_seconds.toFixed(1)}s → ${ev.end_seconds.toFixed(1)}s</span>
+      <span class="ev-time">${ev.start_seconds.toFixed(1)}s</span>
     `;
     row.onclick = () => seekTo(ev.start_seconds, true);
     wrap.appendChild(row);
@@ -739,28 +662,24 @@ async function saveScoreCorrection() {
 }
 
 /* ========================================================= */
-/* REAL H.264 BROADCAST + CLIP RENDERING                     */
+/* H.264 EXPORT                                              */
 /* ========================================================= */
 async function renderBroadcastOutputs() {
   if (!state.projectId || !state.plan || state.isRendering) return;
   state.isRendering = true;
 
-  // Switch to Clips & Export tab
   document.querySelectorAll(".c-tab").forEach((t) => t.classList.toggle("active", t.dataset.ctab === "exports"));
   document.querySelectorAll(".c-pane").forEach((p) => p.classList.toggle("active", p.id === "paneExports"));
 
   el("renderStatusBox").classList.remove("hidden");
   el("renderProgressBar").style.width = "8%";
-  el("renderMsgLabel").textContent = "Starting OpenCV + FFmpeg H.264 render...";
+  el("renderMsgLabel").textContent = "Rendering H.264 MP4...";
 
   try {
     await apiJson(`/api/projects/${state.projectId}/produce`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        export_vertical_clips: true,
-        include_overlays: el("toggleHudOverlay").checked,
-      }),
+      body: JSON.stringify({ export_vertical_clips: true, include_overlays: el("toggleHudOverlay").checked }),
     });
 
     let done = false;
@@ -777,7 +696,7 @@ async function renderBroadcastOutputs() {
     state.outputs = outRes.outputs;
     renderOutputsGallery();
   } catch (err) {
-    el("renderMsgLabel").textContent = `Render error: ${err.message}`;
+    el("renderMsgLabel").textContent = `Error: ${err.message}`;
   } finally {
     state.isRendering = false;
   }
@@ -788,29 +707,27 @@ function renderOutputsGallery() {
   if (!state.outputs) return;
   gal.innerHTML = "";
 
-  // Main Broadcast Video
   const mainCard = document.createElement("div");
   mainCard.className = "export-card";
   mainCard.innerHTML = `
-    <div style="font-weight:700;font-size:0.84rem;color:#00f5a0">🎬 Rendered Broadcast Master (H.264 MP4)</div>
+    <div style="font-size:0.78rem;font-weight:600;color:#d9f99d">Master Broadcast MP4</div>
     <video controls src="${state.outputs.main_video_url}?t=${Date.now()}"></video>
     <div class="export-actions">
-      <a href="${state.outputs.main_video_url}" download="shotz_broadcast.mp4">⬇ Download Broadcast MP4</a>
+      <a href="${state.outputs.main_video_url}" download="shotz_broadcast.mp4">Download MP4</a>
     </div>
   `;
   gal.appendChild(mainCard);
 
-  // Highlight Clips
   (state.outputs.clips || []).forEach((clip) => {
     const c = document.createElement("div");
     c.className = "export-card";
     c.innerHTML = `
-      <div style="font-weight:700;font-size:0.82rem">✂ ${clip.title}</div>
-      <div style="font-size:0.7rem;color:#94a3b8">${clip.start_seconds}s → ${clip.end_seconds}s · ${clip.reason}</div>
+      <div style="font-size:0.76rem;font-weight:600">${clip.title}</div>
+      <div style="font-size:0.68rem;color:#8e8e98">${clip.start_seconds}s → ${clip.end_seconds}s</div>
       <video controls src="${clip.exported_url}?t=${Date.now()}"></video>
       <div class="export-actions">
-        <a href="${clip.exported_url}" download="${clip.clip_id}_16x9.mp4">⬇ 16:9 Clip</a>
-        ${clip.exported_vertical_url ? `<a href="${clip.exported_vertical_url}" download="${clip.clip_id}_9x16.mp4">⬇ 9:16 Reels Short</a>` : ""}
+        <a href="${clip.exported_url}" download="${clip.clip_id}_16x9.mp4">16:9 Clip</a>
+        ${clip.exported_vertical_url ? `<a href="${clip.exported_vertical_url}" download="${clip.clip_id}_9x16.mp4">9:16 Short</a>` : ""}
       </div>
     `;
     gal.appendChild(c);
@@ -827,22 +744,31 @@ function wireEvents() {
   el("tabStudio").onclick = () => {
     showView("studio");
     if (!state.projectId) {
-      launchProject({ name: "Pickleball Rally Demo", mode: "pickleball", sourceType: "sample" });
+      launchProject({ name: "Pickleball Match", mode: "pickleball", sourceType: "sample" });
     }
   };
 
+  // Home Before / After live preview switch
+  document.querySelectorAll("#homeBaSwitch .ba-btn").forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll("#homeBaSwitch .ba-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      el("homePreviewHud").classList.toggle("raw-mode", btn.dataset.mode === "raw");
+    };
+  });
+
   el("launchPickleballDemoBtn").onclick = () =>
-    launchProject({ name: "Pickleball Rally Demo", mode: "pickleball", sourceType: "sample" });
+    launchProject({ name: "Pickleball Match", mode: "pickleball", sourceType: "sample" });
   el("cardPickleball").onclick = () =>
-    launchProject({ name: "Pickleball Rally Demo", mode: "pickleball", sourceType: "sample" });
+    launchProject({ name: "Pickleball Match", mode: "pickleball", sourceType: "sample" });
   el("cardGuitar").onclick = () =>
-    launchProject({ name: "Guitar Chord Session", mode: "guitar", sourceType: "sample" });
+    launchProject({ name: "Guitar Session", mode: "guitar", sourceType: "sample" });
 
   el("launchStreamBtn").onclick = (e) => {
     e.stopPropagation();
     const url = el("livestreamUrlInput").value.trim() || "https://twitch.tv/demo-stream";
     launchProject({
-      name: "Livestream Highlight Clipper",
+      name: "Stream Clipper",
       mode: "livestream",
       sourceType: "livestream",
       livestreamUrl: url,
@@ -865,7 +791,6 @@ function wireEvents() {
   handleUpload(el("mobileCameraInput"));
   handleUpload(el("cardUploadInput"));
 
-  // Studio controls
   document.querySelectorAll("#studioModePills .pill-btn").forEach((btn) => {
     btn.onclick = () => {
       state.mode = btn.dataset.mode;
@@ -877,19 +802,17 @@ function wireEvents() {
   el("reanalyzeBtn").onclick = runAnalysis;
   el("renderBroadcastBtn").onclick = renderBroadcastOutputs;
 
-  // Video transport
   const vid = el("studioVideo");
   el("playPauseBtn").onclick = () => {
     if (vid.paused) vid.play().catch(() => {});
     else vid.pause();
   };
-  vid.onplay = () => { el("playPauseBtn").textContent = "⏸"; };
+  vid.onplay = () => { el("playPauseBtn").textContent = "❚❚"; };
   vid.onpause = () => { el("playPauseBtn").textContent = "▶"; };
   el("skipBackBtn").onclick = () => seekTo(vid.currentTime - 2);
   el("skipFwdBtn").onclick = () => seekTo(vid.currentTime + 2);
   el("scrubberSlider").oninput = (e) => seekTo(Number(e.target.value));
 
-  // Click timeline lanes to scrub
   ["tlRulerLane", "tlLaneV1", "tlLaneV2", "tlLaneV3", "tlLaneA1", "tlLaneClips"].forEach((id) => {
     el(id).onclick = (ev) => {
       const dur = vid.duration || (state.analysis ? state.analysis.duration_seconds : 0);
@@ -900,7 +823,6 @@ function wireEvents() {
     };
   });
 
-  // Copilot tabs
   document.querySelectorAll(".c-tab").forEach((t) => {
     t.onclick = () => {
       document.querySelectorAll(".c-tab").forEach((x) => x.classList.remove("active"));
@@ -911,7 +833,6 @@ function wireEvents() {
     };
   });
 
-  // Voice & chat prompts
   el("voiceMicBtn").onclick = toggleVoiceInput;
   el("directorPromptForm").onsubmit = (e) => {
     e.preventDefault();
@@ -930,7 +851,6 @@ function wireEvents() {
     };
   });
 
-  // Score steppers
   el("scoreAMinus").onclick = () => { el("scoreAVal").textContent = Math.max(0, Number(el("scoreAVal").textContent) - 1); };
   el("scoreAPlus").onclick = () => { el("scoreAVal").textContent = Number(el("scoreAVal").textContent) + 1; };
   el("scoreBMinus").onclick = () => { el("scoreBVal").textContent = Math.max(0, Number(el("scoreBVal").textContent) - 1); };

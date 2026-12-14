@@ -459,6 +459,9 @@ def serve_media(project_id: str, filename: str) -> FileResponse:
     raise HTTPException(status_code=404, detail="Media file not found")
 
 
+if SAMPLES_DIR.exists():
+    app.mount("/samples", StaticFiles(directory=str(SAMPLES_DIR)), name="samples")
+
 if WEB_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
