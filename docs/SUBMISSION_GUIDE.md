@@ -35,7 +35,7 @@ Local sports matches (pickleball, badminton, turf cricket), indie musicians, and
 - **Multi-Vertical Scale**: Same configurable director schema adapts across **Turf Sports**, **Guitar/Music Education** (live chord diagrams), and **Creator Livestream Clipping**.
 
 ### Repository & Demo Links
-- **GitHub Repo:** `https://github.com/yagnagobburu/Shotz.ai`
+- **GitHub Repo:** `https://github.com/ygobburu-alt/Shotz.ai`
 - **Core Stack:** Python, FastAPI, OpenCV, FFmpeg (`libx264`), NumPy, Anthropic Claude API, HTML5 Canvas + Web Speech API.
 
 ---
