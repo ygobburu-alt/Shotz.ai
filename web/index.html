@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Shotz.ai — Turn Phone Videos Into Viral Broadcasts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="brand" id="navHomeBtn" role="button" tabindex="0">
+      <div class="brand-logo">S</div>
+      <div class="brand-text">
+        <span class="brand-name">Shotz<span class="accent">.ai</span></span>
+        <span class="brand-tag">MOBILE AI DIRECTOR ENGINE</span>
+      </div>
+    </div>
+
+    <div class="topbar-pills">
+      <button class="nav-tab active" data-view="home" id="tabHome">Home Showcase</button>
+      <button class="nav-tab" data-view="studio" id="tabStudio">Director Timeline</button>
+    </div>
+
+    <div class="topbar-status">
+      <span class="status-pill" id="engineStatusPill">
+        <span class="pulse-dot"></span>
+        <span id="engineStatusText">Checking AI Engine...</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: MOBILE-FIRST APP SHOWCASE HOME SCREEN             -->
+  <!-- ========================================================= -->
+  <main id="viewHome" class="view active">
+    <section class="hero-section">
+      <div class="hero-copy">
+        <div class="hero-badge">
+          <span class="iqoo-tag">iQOO BUILDERS CUP PROTOTYPE</span>
+          <span>Live CV + Voice Claude Director</span>
+        </div>
+        <h1>
+          Make your videos <span class="gradient-text">come to life.</span>
+        </h1>
+        <p class="hero-sub">
+          Turn boring phone videos into viral broadcasts, illustrated reels, and auto-cut highlights
+          <strong>right on your phone</strong>. Just shoot, speak your edit style, and watch AI build
+          the timeline live.
+        </p>
+
+        <div class="hero-cta-row">
+          <button class="btn-primary-glow" id="launchPickleballDemoBtn">
+            <span class="btn-icon">▶</span>
+            Launch Live Pickleball Match Demo
+          </button>
+          <label class="btn-secondary-glass" for="mobileCameraInput">
+            <span class="btn-icon">📷</span>
+            Shoot / Upload Video
+          </label>
+          <input id="mobileCameraInput" type="file" accept="video/*" capture="environment" hidden />
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-chip">
+            <strong>OpenCV + Audio FFT</strong>
+            <span>Real player tracking &amp; hit transients</span>
+          </div>
+          <div class="metric-chip">
+            <strong>Voice &amp; Chat Director</strong>
+            <span>Powered by Claude + local fallback</span>
+          </div>
+          <div class="metric-chip">
+            <strong>DaVinci-Style NLE</strong>
+            <span>Live multi-track timeline &amp; H.264 export</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Phone Showcase Mockup -->
+      <div class="hero-phone-wrap">
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-hud-top">
+              <span class="live-rec-pill"><span class="rec-dot"></span> AI DIRECTOR LIVE</span>
+              <span class="phone-fps">16:9 · 9:16</span>
+            </div>
+            <div class="phone-video-stage">
+              <video id="homePreviewVideo" src="/api/projects" muted loop playsinline class="hidden"></video>
+              <div class="phone-sim-overlay">
+                <div class="sim-scoreboard">
+                  <span class="sim-team">TEAM NEAR <b>4</b></span>
+                  <span class="sim-sep">:</span>
+                  <span class="sim-team"><b>3</b> TEAM FAR</span>
+                </div>
+                <div class="sim-bbox b1"><span>P1 · 94%</span></div>
+                <div class="sim-bbox b2"><span>P2 · 91%</span></div>
+                <div class="sim-bbox b3"><span>P3 · 88%</span></div>
+                <div class="sim-prompt-bubble">
+                  🎙 "Make this ESPN style with comic slow-mo on the net smash!"
+                </div>
+              </div>
+            </div>
+            <div class="phone-mini-timeline">
+              <div class="mini-track t-v1">V1 SOURCE FOOTAGE</div>
+              <div class="mini-track t-v2">V2 CV: 3 RALLIES · 8 HITS</div>
+              <div class="mini-track t-v3">V3 HUD + ILLUSTRATED LUT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 DIRECTOR MODES -->
+    <section class="modes-section">
+      <div class="section-head">
+        <h2>Pick a Creator Pipeline — or Record Anything</h2>
+        <p>Every pipeline runs real frame/audio analysis and builds an editable DaVinci-style timeline.</p>
+      </div>
+
+      <div class="modes-grid">
+        <article class="mode-card featured" id="cardPickleball">
+          <div class="mode-icon">🏓</div>
+          <div class="mode-tag">SPORTS BROADCAST</div>
+          <h3>Pickleball / Turf Match</h3>
+          <p>Detects players, paddle-hit audio peaks, rally intervals, live scoreboard HUD, and auto-cuts highlight reels.</p>
+          <button class="mode-btn">Try Real Match Footage →</button>
+        </article>
+
+        <article class="mode-card" id="cardGuitar">
+          <div class="mode-icon">🎸</div>
+          <div class="mode-tag">MUSIC &amp; CHORDS</div>
+          <h3>Guitar Chord Director</h3>
+          <p>Detects strum onsets &amp; harmonic chromagram peaks to pop glowing chord diagrams (Am, F, C, G) over your video.</p>
+          <button class="mode-btn">Launch Guitar Studio →</button>
+        </article>
+
+        <article class="mode-card" id="cardLivestream">
+          <div class="mode-icon">📡</div>
+          <div class="mode-tag">STREAM CLIPPER</div>
+          <h3>Livestream Highlight Clipper</h3>
+          <p>Paste a stream URL (adapter preview) or feed to detect peak hype moments and clip 9:16 viral shorts automatically.</p>
+          <div class="stream-input-row" onclick="event.stopPropagation()">
+            <input type="url" id="livestreamUrlInput" placeholder="https://twitch.tv/... or YouTube Live URL" />
+            <button id="launchStreamBtn" class="btn-mini">Clip</button>
+          </div>
+        </article>
+
+        <article class="mode-card" id="cardUpload">
+          <div class="mode-icon">✨</div>
+          <div class="mode-tag">CUSTOM VIDEO</div>
+          <h3>Phone Camera / Any Video</h3>
+          <p>Shoot straight from your phone or upload any clip, then direct illustrated filters, speed ramps &amp; captions by voice.</p>
+          <label class="mode-btn" for="cardUploadInput">Upload / Shoot Video →</label>
+          <input id="cardUploadInput" type="file" accept="video/*" hidden />
+        </article>
+      </div>
+    </section>
+
+    <!-- TRANSPARENCY FOOTER -->
+    <section class="transparency-strip">
+      <div class="trans-item">
+        <span class="trans-label">REAL BACKEND PIPELINE</span>
+        <span>OpenCV MOG2 Tracking + 16kHz FFmpeg Audio Transients + Libx264 MP4 Rendering</span>
+      </div>
+      <div class="trans-item">
+        <span class="trans-label">MOBILE / EDGE ROADMAP</span>
+        <span>Designed for quantized on-device models; current prototype runs server-side CV &amp; optional Claude API</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: DAVINCI-STYLE AI DIRECTOR STUDIO                  -->
+  <!-- ========================================================= -->
+  <main id="viewStudio" class="view">
+    <!-- STUDIO TOOLBAR -->
+    <div class="studio-toolbar">
+      <div class="toolbar-left">
+        <button class="btn-ghost-sm" id="backToHomeBtn">← Home</button>
+        <div class="project-meta">
+          <span class="proj-title" id="studioProjectTitle">Pickleball Doubles Showcase</span>
+          <span class="proj-sub" id="studioProjectMeta">Ready · 16:9</span>
+        </div>
+      </div>
+
+      <div class="toolbar-center">
+        <div class="mode-switcher" id="studioModePills">
+          <button class="pill-btn active" data-mode="pickleball">🏓 Sports</button>
+          <button class="pill-btn" data-mode="guitar">🎸 Guitar</button>
+          <button class="pill-btn" data-mode="livestream">📡 Stream</button>
+        </div>
+        <button class="btn-analyze" id="reanalyzeBtn">⚡ Run AI Detection</button>
+      </div>
+
+      <div class="toolbar-right">
+        <label class="toggle-chip">
+          <input type="checkbox" id="toggleCvBoxes" checked />
+          <span>CV Boxes</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="toggleHudOverlay" checked />
+          <span>Broadcast HUD</span>
+        </label>
+        <button class="btn-export-glow" id="renderBroadcastBtn">🎬 Export MP4 + Clips</button>
+      </div>
+    </div>
+
+    <!-- MAIN STUDIO WORKSPACE (PREVIEW + AI COPILOT) -->
+    <div class="studio-grid">
+      <!-- LEFT: VIDEO MONITOR & LIVE CV CANVAS -->
+      <section class="monitor-panel">
+        <div class="monitor-header">
+          <div class="monitor-badges">
+            <span class="badge-chip badge-live" id="monitorStageBadge">MONITOR READY</span>
+            <span class="badge-chip" id="monitorFilterBadge">Filter: ESPN Pro Broadcast</span>
+            <span class="badge-chip" id="monitorAspectBadge">16:9</span>
+          </div>
+          <div class="monitor-timecode" id="timecodeDisplay">00:00.00 / 00:00.00</div>
+        </div>
+
+        <div class="video-stage-container" id="videoStageContainer">
+          <div class="video-aspect-box" id="videoAspectBox">
+            <video id="studioVideo" playsinline crossorigin="anonymous"></video>
+            <canvas id="cvOverlayCanvas"></canvas>
+
+            <!-- Live AI Analysis Scanner Overlay -->
+            <div class="ai-scanner-overlay hidden" id="aiScannerOverlay">
+              <div class="scanner-beam"></div>
+              <div class="scanner-card">
+                <div class="spinner-ring"></div>
+                <div>
+                  <div class="scanner-stage" id="scannerStageText">INITIALIZING AI PIPELINE...</div>
+                  <div class="scanner-msg" id="scannerMsgText">Sampling frames &amp; audio PCM</div>
+                  <div class="progress-bar-track">
+                    <div class="progress-bar-fill" id="scannerProgressBar" style="width: 8%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLAYBACK CONTROLS -->
+        <div class="transport-bar">
+          <div class="transport-btns">
+            <button class="t-btn" id="playPauseBtn" title="Play / Pause">▶</button>
+            <button class="t-btn" id="skipBackBtn" title="-2s">↺ 2s</button>
+            <button class="t-btn" id="skipFwdBtn" title="+2s">2s ↻</button>
+          </div>
+          <input type="range" id="scrubberSlider" min="0" max="100" step="0.01" value="0" class="scrubber" />
+          <div class="quick-style-strip">
+            <span class="strip-label">Quick LUT:</span>
+            <button class="lut-chip active" data-prompt="Apply ESPN pro broadcast style">ESPN</button>
+            <button class="lut-chip" data-prompt="Turn on illustrated comic anime style">Illustrated</button>
+            <button class="lut-chip" data-prompt="Switch to iQOO neon cyber esports style">Neon</button>
+            <button class="lut-chip" data-prompt="Make this 9:16 vertical shorts with viral captions">9:16 Viral</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: VOICE + CHAT CLAUDE AI DIRECTOR & SCORE EDITOR -->
+      <aside class="copilot-panel">
+        <div class="copilot-tabs">
+          <button class="c-tab active" data-ctab="director">🎙 Voice &amp; Claude Director</button>
+          <button class="c-tab" data-ctab="events">🎛 Events &amp; Score</button>
+          <button class="c-tab" data-ctab="exports">📦 Clips &amp; Export</button>
+        </div>
+
+        <!-- TAB 1: VOICE & CHAT DIRECTOR -->
+        <div class="c-pane active" id="paneDirector">
+          <div class="voice-hero-box">
+            <button class="mic-btn" id="voiceMicBtn" title="Hold or click to speak your edit instructions">
+              <span class="mic-ring"></span>
+              <span class="mic-glyph">🎙</span>
+            </button>
+            <div class="voice-meta">
+              <strong id="voiceStatusTitle">Tap Mic to Direct by Voice</strong>
+              <span id="voiceStatusSub">Or type how you want the video edited below</span>
+            </div>
+          </div>
+
+          <div class="chat-log" id="directorChatLog">
+            <div class="chat-msg assistant">
+              <div class="chat-sender">SHOTZ.AI DIRECTOR · CLAUDE ENGINE</div>
+              <p>Welcome to the studio! Run AI Detection or tell me what style, scoreboard, speed-ramp, illustration filter, or chord HUD you want.</p>
+            </div>
+          </div>
+
+          <div class="prompt-suggestions">
+            <button class="sugg-chip" data-prompt="Make this look like ESPN pro broadcast with 0.5x slow-mo on the last hit">ESPN + Slow-Mo</button>
+            <button class="sugg-chip" data-prompt="Turn on illustrated comic anime filter with viral captions and 9:16 reels">Illustrated Comic 9:16</button>
+            <button class="sugg-chip" data-prompt="Set score to 7-5 and rename teams to Yagna Aces vs Challengers">Score 7-5 + Teams</button>
+            <button class="sugg-chip" data-prompt="Switch to Guitar mode and show Am F C G chord diagrams">Guitar Chords Am-F-C-G</button>
+          </div>
+
+          <form class="chat-input-row" id="directorPromptForm">
+            <input type="text" id="directorPromptInput" placeholder="Tell Claude how to edit (e.g. 'Add neon zoom + score 8-6')..." autocomplete="off" />
+            <button type="submit" class="btn-send" id="directorSendBtn">Direct →</button>
+          </form>
+        </div>
+
+        <!-- TAB 2: EVENTS & HUMAN CORRECTION -->
+        <div class="c-pane" id="paneEvents">
+          <div class="score-editor-card">
+            <div class="card-head">
+              <span>LIVE SCOREBOARD CORRECTION</span>
+              <span class="source-tag" id="scoreSourceBadge">manual_or_detected</span>
+            </div>
+            <div class="score-inputs-grid">
+              <div class="team-col">
+                <input type="text" id="teamAInput" value="Team Near" />
+                <div class="stepper">
+                  <button type="button" id="scoreAMinus">-</button>
+                  <span id="scoreAVal">4</span>
+                  <button type="button" id="scoreAPlus">+</button>
+                </div>
+              </div>
+              <div class="vs-sep">VS</div>
+              <div class="team-col">
+                <input type="text" id="teamBInput" value="Team Far" />
+                <div class="stepper">
+                  <button type="button" id="scoreBMinus">-</button>
+                  <span id="scoreBVal">3</span>
+                  <button type="button" id="scoreBPlus">+</button>
+                </div>
+              </div>
+            </div>
+            <button class="btn-save-score" id="saveScoreBtn">Save Correction (Logs user_correction)</button>
+          </div>
+
+          <div class="events-list-wrap">
+            <div class="card-head">
+              <span>DETECTED TIMELINE EVENTS</span>
+              <span id="eventsCountLabel">0 events</span>
+            </div>
+            <div id="eventsListContainer" class="events-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: EXPORTS & HIGHLIGHT CLIPS -->
+        <div class="c-pane" id="paneExports">
+          <div id="renderStatusBox" class="render-status-box hidden">
+            <div class="scanner-stage" id="renderStageLabel">RENDERING H.264 BROADCAST...</div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="renderProgressBar" style="width: 0%"></div>
+            </div>
+            <div class="scanner-msg" id="renderMsgLabel">Waiting...</div>
+          </div>
+
+          <div id="exportsGallery" class="exports-gallery">
+            <div class="empty-exports">
+              <p>Click <strong>"🎬 Export MP4 + Clips"</strong> above to render the processed broadcast video and extract 16:9 &amp; 9:16 highlight clips.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- BOTTOM: DAVINCI-STYLE LIVE BUILDING MULTI-TRACK TIMELINE  -->
+    <!-- ========================================================= -->
+    <section class="timeline-dock">
+      <div class="timeline-header">
+        <div class="tl-title">
+          <span class="tl-dot"></span>
+          <strong>AI DIRECTOR TIMELINE</strong>
+          <span class="tl-sub" id="tlBuildStatus">Idle · Waiting for analysis</span>
+        </div>
+        <div class="tl-legend">
+          <span class="leg"><i style="background:#38bdf8"></i>CV Rally/Chord</span>
+          <span class="leg"><i style="background:#f59e0b"></i>Impact Peak</span>
+          <span class="leg"><i style="background:#00f5a0"></i>HUD / Caption</span>
+          <span class="leg"><i style="background:#a855f7"></i>Speed / Zoom</span>
+          <span class="leg"><i style="background:#fb7185"></i>Highlight Cut</span>
+        </div>
+      </div>
+
+      <div class="timeline-scroll-area" id="timelineScrollArea">
+        <div class="timeline-canvas" id="timelineCanvas">
+          <!-- Playhead -->
+          <div class="tl-playhead" id="tlPlayhead" style="left: 110px;">
+            <div class="playhead-cap"></div>
+            <div class="playhead-line"></div>
+          </div>
+
+          <!-- Ruler -->
+          <div class="tl-row tl-ruler-row">
+            <div class="tl-label">TIMECODE</div>
+            <div class="tl-lane" id="tlRulerLane"></div>
+          </div>
+
+          <!-- V1 SOURCE -->
+          <div class="tl-row">
+            <div class="tl-label"><span class="track-tag v1">V1</span> SOURCE</div>
+            <div class="tl-lane" id="tlLaneV1"></div>
+          </div>
+
+          <!-- V2 CV DETECTIONS -->
+          <div class="tl-row">
+            <div class="tl-label"><span class="track-tag v2">V2</span> CV VISION</div>
+            <div class="tl-lane" id="tlLaneV2"></div>
+          </div>
+
+          <!-- V3 AI DIRECTOR -->
+          <div class="tl-row">
+            <div class="tl-label"><span class="track-tag v3">V3</span> AI DIRECTOR</div>
+            <div class="tl-lane" id="tlLaneV3"></div>
+          </div>
+
+          <!-- A1 AUDIO TRANSIENTS -->
+          <div class="tl-row">
+            <div class="tl-label"><span class="track-tag a1">A1</span> AUDIO PCM</div>
+            <div class="tl-lane" id="tlLaneA1"></div>
+          </div>
+
+          <!-- CLIPS OUT -->
+          <div class="tl-row">
+            <div class="tl-label"><span class="track-tag clp">CLIPS</span> AUTO-CUTS</div>
+            <div class="tl-lane" id="tlLaneClips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
