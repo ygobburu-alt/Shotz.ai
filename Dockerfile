@@ -6,9 +6,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Minimal system libs for OpenCV headless & audio/video processing
+# System libs for OpenCV + ffmpeg fallback
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
     libglib2.0-0 \
+    libgl1 \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
@@ -19,4 +21,4 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "uvicorn server.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["python", "run.py"]
