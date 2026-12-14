@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import base64
 import os
 import re
 import subprocess
-from typing import Any, Callable, Dict, Optional
+import tempfile
+from typing import Any, Callable, Dict, List, Optional
 from urllib.parse import parse_qs, urlparse
 
 import imageio_ffmpeg
@@ -149,19 +151,66 @@ def ingest_livestream_url(
     if on_progress:
         on_progress(10, "Resolving livestream / video manifest via yt-dlp...")
 
-    ydl_opts: Dict[str, Any] = {
-        "quiet": True,
-        "no_warnings": True,
-        "noplaylist": True,
-        "skip_download": True,
-        "format": "best[height<=720][vcodec!=none][acodec!=none]/bestvideo[height<=720]+bestaudio/best",
-    }
+    proxy_url = os.getenv("YT_DLP_PROXY", "").strip() or None
+    cookies_b64 = os.getenv("YT_COOKIES_B64", "").strip()
+    cookie_file_path: Optional[str] = None
+    if cookies_b64:
+        try:
+            raw_cookies = base64.b64decode(cookies_b64)
+            tmp_c = tempfile.NamedTemporaryFile(suffix=".txt", delete=False)
+            tmp_c.write(raw_cookies)
+            tmp_c.close()
+            cookie_file_path = tmp_c.name
+        except Exception:
+            cookie_file_path = None
 
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(clean_url, download=False)
+    client_profiles: List[List[str]] = [
+        ["android_vr", "ios"],
+        ["tv", "mweb"],
+        ["default"],
+    ]
+
+    info: Optional[Dict[str, Any]] = None
+    last_err: Optional[Exception] = None
+
+    try:
+        for clients in client_profiles:
+            ydl_opts: Dict[str, Any] = {
+                "quiet": True,
+                "no_warnings": True,
+                "noplaylist": True,
+                "skip_download": True,
+                "format": "best[height<=720][vcodec!=none][acodec!=none]/bestvideo[height<=720]+bestaudio/best",
+                "extractor_args": {"youtube": {"player_client": clients}},
+            }
+            if proxy_url:
+                ydl_opts["proxy"] = proxy_url
+            if cookie_file_path:
+                ydl_opts["cookiefile"] = cookie_file_path
+
+            try:
+                with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                    info = ydl.extract_info(clean_url, download=False)
+                if info:
+                    break
+            except Exception as exc:
+                last_err = exc
+    finally:
+        if cookie_file_path and os.path.exists(cookie_file_path):
+            try:
+                os.remove(cookie_file_path)
+            except OSError:
+                pass
 
     if not info:
-        raise RuntimeError("Could not extract stream metadata from URL.")
+        err_str = str(last_err or "Could not extract stream metadata from URL.")
+        if "Failed to extract any player response" in err_str or "Sign in to confirm" in err_str:
+            raise RuntimeError(
+                "YouTube blocked cloud datacenter extraction for this link. "
+                "Run Shotz.ai locally (python run.py), use a direct .m3u8/.mp4/Twitch link, "
+                "or set YT_DLP_PROXY / YT_COOKIES_B64 in Render/Railway environment variables."
+            )
+        raise RuntimeError(err_str)
 
     title = str(info.get("title") or "Livestream Capture")
     uploader = str(info.get("uploader") or info.get("channel") or urlparse(clean_url).netloc)
