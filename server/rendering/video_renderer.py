@@ -139,7 +139,7 @@ def _draw_overlays(
         )
         cv2.putText(
             frame,
-            f"SHOTZ.AI · {plan.filter.label.upper()}",
+            f"SHOTZ.AI | {plan.filter.label.upper()}",
             (32, 57),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.36,
@@ -221,7 +221,7 @@ def _draw_overlays(
         cv2.rectangle(frame, (18, y1), (24, h - 18), secondary, -1)
         cv2.putText(
             frame,
-            lg.text[:32],
+            lg.text.replace("·", "|")[:32],
             (34, y1 + 25),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.55,
@@ -231,7 +231,7 @@ def _draw_overlays(
         )
         cv2.putText(
             frame,
-            lg.subtext[:44],
+            lg.subtext.replace("·", "|")[:44],
             (34, y1 + 46),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.39,
