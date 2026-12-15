@@ -198,57 +198,63 @@ def build_deck() -> Path:
         add_rect(s1, 8.0 + start_f * 4.35, ty + 0.03, max(0.35, wid_f * 4.35), 0.16, fill=col, line=None, radius=False)
 
     # ------------------------------------------------------------------
-    # SLIDE 2: THE PAIN POINT
+    # SLIDE 2: PERSONAL PAIN STORY
     # ------------------------------------------------------------------
     s2 = prs.slides.add_slide(blank)
-    add_header(s2, "01 · THE PROBLEM", "Filming Is Effortless. Editing Is the Bottleneck.", 2)
+    add_header(s2, "01 · OUR STORY & THE PAIN", "It Started on a Floodlit Pickleball Turf — With a Clip That Never Got Shared", 2)
 
+    # Left panel: Real personal story + raw gallery screenshot
+    add_rect(s2, 0.6, 1.30, 6.25, 5.65, fill=C_CARD, line=C_BORDER)
+    add_text(s2, 0.84, 1.46, 5.75, 0.25, "THE ACTUAL MOMENT THAT SPARKED SHOTZ.AI", size=9.5, color=C_VOLT, bold=True, font=FONT_MONO)
+
+    raw_img = ASSETS / "frame_raw.png"
+    if raw_img.exists():
+        s2.shapes.add_picture(str(raw_img), Inches(0.84), Inches(1.78), width=Inches(5.30))
+        # Subtle gallery badge overlaid on raw image bottom-left
+        add_rect(s2, 0.96, 4.35, 3.65, 0.30, fill=C_BG, line=C_ROSE, radius=False)
+        add_text(s2, 1.04, 4.39, 3.5, 0.22, "Gallery_Match_Clip.mp4 · No Score · No Cuts", size=8.5, color=C_ROSE, font=FONT_MONO)
+
+    story_beats = [
+        ("6:15 PM · On the court", "We propped a phone against the fence to film our 2v2 rally."),
+        ("6:30 PM · Packing paddles", "Everyone asked 'Send the highlight!' — we only had raw footage."),
+        ("11:00 PM · Still in WhatsApp", "Too tired for a laptop NLE, so our best rally died in the gallery."),
+    ]
+    for idx, (b_time, b_txt) in enumerate(story_beats):
+        by = 4.96 + idx * 0.58
+        add_text(s2, 0.84, by, 2.25, 0.48, b_time, size=10.5, color=C_VOLT, bold=True, font=FONT_MONO)
+        add_text(s2, 3.05, by, 3.60, 0.48, b_txt, size=11, color=C_MUTED)
+
+    # Right panel: Why this repeats for millions & why current tools fail
+    add_rect(s2, 7.10, 1.30, 5.63, 2.10, fill=C_CARD2, line=C_VOLT)
+    add_text(s2, 7.34, 1.46, 5.15, 0.25, "WE ARE NOT ALONE", size=9.5, color=C_VOLT, bold=True, font=FONT_MONO)
     add_text(
-        s2, 0.6, 1.25, 11.8, 0.6,
-        "Every weekend, grassroots athletes, pickleball venues, indie musicians, and creators shoot hours of footage on their phones — and almost none of it leaves the gallery before players walk off the court.",
-        size=14.5, color=C_MUTED,
+        s2, 7.34, 1.78, 5.15, 1.45,
+        "Every weekend, millions of players at local turfs, indie guitarists in bedrooms, and student creators film great moments — yet 90% never post because editing takes longer than playing.",
+        size=13.5, color=C_TEXT,
     )
 
-    cards_p = [
+    fail_cards = [
         (
-            "MANUAL MOBILE EDITORS",
-            "Full control, zero speed",
+            "MANUAL MOBILE EDITORS FAIL ON THE COURT",
             C_CYAN,
             [
-                ("Scrubbing bottleneck", "Finding 3 rallies inside a 20-minute match takes manual frame-by-frame trimming."),
-                ("Graphics friction", "Adding scoreboards, lower-thirds, and 9:16 reframing requires desktop NLE skills."),
-                ("Missed social window", "Players want the reel before leaving the turf, not two days later."),
+                ("45-minute tax", "Scrubbing dead walk-ups, adding a scorebug, and cropping 9:16 manually kills the urge to share."),
             ],
         ),
         (
-            "CLOUD AI AUTO-EDITORS",
-            "Fast, but zero creator agency",
+            "CLOUD AI EDITORS FAIL THE CREATOR",
             C_ROSE,
             [
-                ("Black-box output", "Hides decisions behind a single generated clip with no editable timeline."),
-                ("Cloud upload tax", "Forces raw gigabytes up over spotty venue Wi-Fi or mobile data."),
-                ("Generic cuts", "Breaks on grassroots sports & music where no commentary exists."),
-            ],
-        ),
-        (
-            "THE GRASSROOTS GAP",
-            "Phone captures, venue loses reach",
-            C_AMBER,
-            [
-                ("Silent action missed", "Speech-only clippers ignore non-verbal rallies, paddle hits, and guitar strums."),
-                ("No hybrid handoff", "Creators want AI to do 90% of prep while keeping the final cut in their hands."),
-                ("Livestream delay", "Long feeds surface highlights hours too late for instant Shorts."),
+                ("Black box + data drain", "Spotty turf Wi-Fi chokes uploads, silent rallies get skipped, and you can't fix a wrong cut."),
             ],
         ),
     ]
-
-    for i, (tag, sub, acc, bullets) in enumerate(cards_p):
-        cx = 0.6 + i * 4.12
-        add_rect(s2, cx, 2.05, 3.88, 4.85, fill=C_CARD, line=C_BORDER)
-        add_rect(s2, cx, 2.05, 3.88, 0.06, fill=acc, line=None, radius=False)
-        add_text(s2, cx + 0.22, 2.25, 3.45, 0.25, tag, size=9.5, color=acc, bold=True, font=FONT_MONO)
-        add_text(s2, cx + 0.22, 2.55, 3.45, 0.4, sub, size=16.5, color=C_TEXT, bold=True)
-        add_bullets(s2, cx + 0.22, 3.12, 3.45, 3.5, bullets, size=12, color=C_MUTED, accent=C_TEXT)
+    for i, (ft, fc, fb) in enumerate(fail_cards):
+        fy = 3.60 + i * 1.72
+        add_rect(s2, 7.10, fy, 5.63, 1.54, fill=C_CARD, line=C_BORDER)
+        add_rect(s2, 7.10, fy, 0.07, 1.54, fill=fc, line=None, radius=False)
+        add_text(s2, 7.34, fy + 0.16, 5.15, 0.28, ft, size=10, color=fc, bold=True, font=FONT_MONO)
+        add_bullets(s2, 7.34, fy + 0.50, 5.15, 0.95, fb, size=12, color=C_MUTED, accent=C_TEXT)
 
     # ------------------------------------------------------------------
     # SLIDE 3: THE SOLUTION & CLAIM DISCIPLINE
@@ -558,11 +564,11 @@ def build_deck() -> Path:
     add_rect(s10, 0.6, 1.35, 6.3, 5.55, fill=C_CARD, line=C_BORDER)
     add_text(s10, 0.85, 1.55, 5.8, 0.28, "45-SECOND LIVE JUDGE DEMO", size=10, color=C_VOLT, bold=True, font=FONT_MONO)
     demo_steps = [
-        ("1. Capture / Load", "Open Shotz.ai on phone; load real pickleball turf recording."),
+        ("1. Our Turf Clip", "Start with the exact unedited phone match from Slide 2."),
         ("2. Live Timeline Build", "Show scanner & 5-track DaVinci timeline populating CV boxes + hits."),
         ("3. Manual Control", "Edit team score (logs user_correction) & click timeline clip to seek."),
         ("4. Voice Prompt Edit", "Speak 'Illustrated comic style, 0.5x slow-mo, 9:16 reels'."),
-        ("5. Export & Stream", "Play exported 9:16 Short + trigger Live HLS stream peak clipping."),
+        ("5. Export & Stream", "Share the 9:16 reel before leaving the court + Live HLS demo."),
     ]
     for i, (ds_t, ds_d) in enumerate(demo_steps):
         dy = 2.0 + i * 0.92
